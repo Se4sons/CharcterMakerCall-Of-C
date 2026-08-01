@@ -3,1416 +3,1281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Investigator Dossier — 1920s Case File Builder</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<title>Case File — Investigator Builder</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@600;700&display=swap');
+
 :root{
-  --ink:#161009;
-  --ink-2:#231a10;
-  --parchment:#e9d9b6;
-  --parchment-2:#dcc699;
-  --parchment-edge:#c9ad78;
-  --brass:#a97c2f;
-  --brass-light:#c99a44;
-  --rust:#7c2d12;
-  --teal:#1f3b36;
-  --teal-light:#2c554d;
-  --text:#2a1e11;
-  --text-soft:#5a4630;
-  --shadow: 0 8px 24px rgba(0,0,0,.35);
+  --parchment:#ece2c6;
+  --parchment-dark:#d8c9a0;
+  --ink:#1e1911;
+  --ink-soft:#3a3128;
+  --wax:#7a2020;
+  --wax-dark:#5c1717;
+  --verdigris:#3f5b4f;
+  --brass:#a9803f;
+  --shadow:#0d0b08;
+  --paper-line: rgba(30,25,17,0.08);
 }
+
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
-  background:
-    radial-gradient(ellipse at top left, #241b12 0%, var(--ink) 55%),
-    var(--ink);
-  color:var(--text);
-  font-family:'Crimson Pro',serif;
+  background: var(--shadow);
+  background-image:
+    radial-gradient(ellipse at top left, rgba(122,32,32,0.08), transparent 60%),
+    radial-gradient(ellipse at bottom right, rgba(63,91,79,0.10), transparent 60%);
+  font-family:'Crimson Text', serif;
+  color: var(--ink);
   min-height:100vh;
-  padding:28px 16px 80px;
 }
-.wrap{max-width:980px;margin:0 auto;}
 
-/* ---- Header / masthead ---- */
+.app{
+  max-width:1180px;
+  margin:0 auto;
+  padding:28px 18px 80px;
+}
+
 .masthead{
   text-align:center;
-  margin-bottom:22px;
-  position:relative;
+  color: var(--parchment);
+  padding: 18px 0 22px;
+  border-bottom: 2px solid var(--brass);
+  margin-bottom: 22px;
 }
 .masthead .eyebrow{
-  font-family:'Courier Prime', monospace;
-  letter-spacing:.35em;
+  font-family:'Special Elite', monospace;
+  letter-spacing:.3em;
   font-size:11px;
-  color:var(--brass-light);
+  color: var(--brass);
   text-transform:uppercase;
-  margin-bottom:6px;
 }
 .masthead h1{
-  font-family:'Cinzel',serif;
-  font-weight:700;
-  font-size:clamp(28px,5vw,44px);
-  color:var(--parchment);
-  margin:0;
-  letter-spacing:.03em;
-  text-shadow: 0 2px 0 rgba(0,0,0,.5);
-}
-.masthead .sub{
-  font-family:'Courier Prime',monospace;
-  color:#9a8a6c;
-  font-size:13px;
-  margin-top:8px;
+  font-family:'Cinzel', serif;
+  font-size: 34px;
+  margin:6px 0 4px;
   letter-spacing:.04em;
 }
-.masthead .rule{
-  width:120px;height:2px;margin:16px auto 0;
-  background:linear-gradient(90deg,transparent,var(--brass),transparent);
+.masthead .sub{
+  font-family:'Special Elite', monospace;
+  font-size:12px;
+  color: rgba(236,226,198,0.65);
 }
 
-/* ---- Tabs ---- */
+.layout{
+  display:grid;
+  grid-template-columns: 210px 1fr;
+  gap: 18px;
+}
+@media (max-width: 800px){
+  .layout{grid-template-columns: 1fr;}
+  .tabs{
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+  .tab-btn{
+    clip-path: none;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    border-right: 1px solid rgba(30,25,17,0.25);
+  }
+  .tab-btn.active{ transform:none; box-shadow:none; border-bottom:2px solid var(--wax-dark); }
+}
+
 .tabs{
   display:flex;
-  gap:4px;
-  justify-content:center;
-  margin:22px 0 18px;
-  flex-wrap:wrap;
+  flex-direction:column;
+  gap:6px;
 }
-.tab{
-  font-family:'Courier Prime',monospace;
-  font-size:12px;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:#a8977a;
-  background:#241b13;
-  border:1px solid #3a2c1a;
-  padding:9px 16px;
+.tab-btn{
+  font-family:'Special Elite', monospace;
+  font-size:13px;
+  text-align:left;
+  background: var(--parchment-dark);
+  color: var(--ink-soft);
+  border:1px solid rgba(30,25,17,0.25);
+  border-right:none;
+  padding:12px 14px;
   cursor:pointer;
-  border-radius:2px 2px 0 0;
-  transition:all .15s ease;
   position:relative;
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%);
+  transition: all .15s ease;
 }
-.tab .num{color:var(--brass-light);margin-right:6px;}
-.tab:hover{color:var(--parchment);border-color:var(--brass);}
-.tab.active{
-  background:var(--parchment);
-  color:var(--ink);
-  border-color:var(--parchment);
+.tab-btn:hover{ background: var(--parchment); }
+.tab-btn.active{
+  background: var(--parchment);
+  color: var(--wax-dark);
+  font-weight:700;
+  transform: translateX(4px);
+  box-shadow: -3px 3px 0 rgba(0,0,0,0.25);
 }
-.tab.active .num{color:var(--rust);}
-.tab.done::after{
-  content:"✓";
-  margin-left:6px;
-  color:#6a9a6a;
-}
-.tab.disabled{opacity:.4;cursor:not-allowed;}
+.tab-num{ color: var(--brass); margin-right:6px;}
 
-/* ---- Card / panel ---- */
-.panel{
-  background:var(--parchment);
-  border:1px solid var(--parchment-edge);
-  border-radius:3px;
-  box-shadow:var(--shadow);
-  padding:28px clamp(16px,4vw,40px);
-  position:relative;
+.sheet{
+  background: var(--parchment);
   background-image:
-    repeating-linear-gradient(0deg, rgba(120,95,50,.025) 0px, rgba(120,95,50,.025) 1px, transparent 1px, transparent 26px);
+    repeating-linear-gradient(transparent, transparent 27px, var(--paper-line) 28px);
+  border: 1px solid rgba(30,25,17,0.3);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  padding: 26px 30px;
+  min-height: 520px;
+  position:relative;
 }
-.panel::before{
+.sheet::before{
   content:"";
   position:absolute; inset:8px;
-  border:1px solid rgba(120,90,40,.35);
+  border:1px solid rgba(122,32,32,0.35);
   pointer-events:none;
 }
-.step-title{
-  font-family:'Cinzel',serif;
+.section-title{
+  font-family:'Cinzel', serif;
   font-size:22px;
-  color:var(--rust);
-  margin:0 0 4px;
-  letter-spacing:.02em;
-}
-.step-desc{
-  font-family:'Courier Prime',monospace;
-  font-size:12.5px;
-  color:var(--text-soft);
-  margin:0 0 24px;
-  line-height:1.6;
-}
-
-/* ---- Characteristic allocation ---- */
-.pool-strip{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-bottom:22px;
-  padding:14px;
-  background:rgba(0,0,0,.05);
-  border:1px dashed var(--parchment-edge);
-}
-.pool-label{
-  font-family:'Courier Prime',monospace;
-  font-size:11px;
-  letter-spacing:.1em;
-  color:var(--text-soft);
-  text-transform:uppercase;
-  width:100%;
-  margin-bottom:4px;
-}
-.pool-chip{
-  font-family:'Cinzel',serif;
-  font-weight:600;
-  font-size:17px;
-  width:52px;height:52px;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--teal);
-  color:var(--parchment);
-  border-radius:50%;
-  border:2px solid var(--brass-light);
-  box-shadow: inset 0 0 0 2px rgba(0,0,0,.2);
-  opacity:1;
-}
-.pool-chip.used{opacity:.25;background:#555;border-color:#777;}
-
-.char-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:14px;
-  margin-bottom:22px;
-}
-.char-card{
-  background:rgba(255,255,255,.35);
-  border:1px solid var(--parchment-edge);
-  padding:14px 16px;
-}
-.char-card .cname{
-  font-family:'Cinzel',serif;
-  font-size:16px;
-  font-weight:600;
-  color:var(--ink-2);
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-}
-.char-card .cfull{
-  font-family:'Courier Prime',monospace;
-  font-size:10px;
-  color:var(--text-soft);
-  text-transform:uppercase;
-  letter-spacing:.06em;
-}
-.char-card select{
-  width:100%;
-  margin-top:8px;
-  font-family:'Cinzel',serif;
-  font-size:18px;
-  font-weight:600;
-  padding:6px 8px;
-  background:var(--parchment);
-  border:1px solid var(--brass);
-  color:var(--ink);
-}
-.char-card .derived{
-  display:flex;
-  gap:14px;
-  margin-top:10px;
-  font-family:'Courier Prime',monospace;
-  font-size:11px;
-  color:var(--text-soft);
-}
-.char-card .derived b{color:var(--rust);font-size:13px;}
-
-/* ---- Buttons ---- */
-.btn{
-  font-family:'Cinzel',serif;
-  font-weight:600;
-  font-size:13px;
-  letter-spacing:.05em;
-  padding:11px 22px;
-  background:var(--rust);
-  color:var(--parchment);
-  border:1px solid #4a1808;
-  cursor:pointer;
-  border-radius:2px;
-  transition:transform .1s ease, background .15s ease;
-  text-transform:uppercase;
-}
-.btn:hover{background:#93381a;}
-.btn:active{transform:translateY(1px);}
-.btn.secondary{
-  background:transparent;
-  color:var(--teal);
-  border:1px solid var(--teal);
-}
-.btn.secondary:hover{background:rgba(31,59,54,.08);}
-.btn:disabled{opacity:.35;cursor:not-allowed;}
-.btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:26px;flex-wrap:wrap;}
-.btn-row.split{justify-content:space-between;}
-
-/* ---- Occupation step ---- */
-.occ-search{
-  width:100%;
-  font-family:'Crimson Pro',serif;
-  font-size:16px;
-  padding:12px 14px;
-  border:1px solid var(--brass);
-  background:#fbf4e2;
-  color:var(--ink);
-  margin-bottom:10px;
-}
-.occ-list{
-  max-height:230px;
-  overflow-y:auto;
-  border:1px solid var(--parchment-edge);
-  background:rgba(255,255,255,.3);
-  margin-bottom:20px;
-}
-.occ-item{
-  padding:9px 14px;
-  cursor:pointer;
-  font-family:'Crimson Pro',serif;
-  font-size:15px;
-  border-bottom:1px solid rgba(120,90,40,.15);
-  display:flex;justify-content:space-between;
-}
-.occ-item:hover{background:rgba(169,124,47,.15);}
-.occ-item.selected{background:var(--teal);color:var(--parchment);}
-.occ-item.locked{
-  cursor:not-allowed;
-  background:rgba(124,45,18,.10);
-  border-left:3px solid var(--rust);
-}
-.occ-item.locked .tag{color:var(--rust);font-weight:700;}
-.occ-item .tag{font-family:'Courier Prime',monospace;font-size:10px;color:var(--text-soft);}
-.info-toggle{
-  display:inline-block;
-  color:var(--teal);
-  cursor:help;
-  font-size:13px;
-  margin-left:2px;
-}
-.info-toggle:hover{color:var(--rust);}
-.skill-desc{
-  font-family:'Crimson Pro',serif;
-  font-style:italic;
-  font-size:13px;
-  line-height:1.5;
-  color:var(--text-soft);
-  background:rgba(31,59,54,.06);
-  border-left:2px solid var(--teal);
-  padding:8px 12px;
-  margin:-2px 0 4px;
-}
-.occ-item.selected .tag{color:#bcd;}
-
-.occ-detail{
-  background:rgba(255,255,255,.4);
-  border-left:3px solid var(--rust);
-  padding:16px 18px;
-  margin-bottom:20px;
-}
-.occ-detail h3{
-  font-family:'Cinzel',serif;
-  margin:0 0 8px;
-  color:var(--rust);
-  font-size:20px;
-}
-.occ-detail .row{margin:4px 0;font-size:14.5px;}
-.occ-detail .row b{
-  font-family:'Courier Prime',monospace;
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.05em;
-  color:var(--text-soft);
-  margin-right:6px;
-}
-.occ-points{
-  display:flex;
-  gap:24px;
-  margin-top:12px;
-  flex-wrap:wrap;
-}
-.occ-points .pt{
-  font-family:'Courier Prime',monospace;
-  font-size:12px;
-  color:var(--teal);
-  background:rgba(31,59,54,.08);
-  border:1px solid var(--teal);
-  padding:8px 12px;
-}
-.occ-points .pt b{font-family:'Cinzel',serif;font-size:16px;display:block;color:var(--rust);}
-
-/* ---- Skills step ---- */
-.points-bar{
-  display:flex;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
-  position:sticky;
-  top:0;
-  z-index:5;
-  background:var(--parchment);
-  padding:10px 0;
-}
-.points-box{
-  font-family:'Courier Prime',monospace;
-  font-size:12px;
-  padding:10px 16px;
-  border:1px solid var(--brass);
-  background:#fbf4e2;
-  min-width:150px;
-}
-.points-box b{
-  font-family:'Cinzel',serif;
-  font-size:20px;
-  display:block;
-  color:var(--rust);
-}
-.points-box.over b{color:#a30000;}
-.skill-table-wrap{overflow-x:auto;}
-table.skills{
-  width:100%;
-  border-collapse:collapse;
-  font-size:14px;
-}
-table.skills th{
-  font-family:'Courier Prime',monospace;
-  font-size:10.5px;
-  text-transform:uppercase;
-  letter-spacing:.05em;
-  text-align:left;
-  color:var(--text-soft);
+  color: var(--wax-dark);
   border-bottom:2px solid var(--brass);
-  padding:6px 8px;
+  padding-bottom:6px;
+  margin: 0 0 14px;
+  display:flex; align-items:baseline; justify-content:space-between;
 }
-table.skills td{
-  padding:5px 8px;
-  border-bottom:1px solid rgba(120,90,40,.15);
-  vertical-align:middle;
-}
-table.skills tr.occ-highlight{background:rgba(169,124,47,.14);}
-table.skills tr.has-points{background:rgba(31,59,54,.10);}
-.skill-name{font-weight:600;}
-.skill-name .star{color:var(--rust);margin-left:4px;}
-table.skills input[type=number]{
-  width:56px;
-  font-family:'Courier Prime',monospace;
-  font-size:13px;
-  padding:4px 6px;
-  border:1px solid var(--parchment-edge);
-  background:#fbf4e2;
-}
-.calc{
-  font-family:'Courier Prime',monospace;
-  font-size:12px;
-  color:var(--text-soft);
-}
-.calc b{color:var(--ink);font-size:15px;}
-.filter-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
-.filter-row input[type=text]{
-  flex:1;min-width:180px;
-  font-family:'Crimson Pro',serif;
-  font-size:14px;
-  padding:9px 12px;
-  border:1px solid var(--brass);
-  background:#fbf4e2;
-}
-.filter-row label{
-  font-family:'Courier Prime',monospace;
+.section-title .stamp{
+  font-family:'Special Elite', monospace;
   font-size:11px;
-  color:var(--text-soft);
-  display:flex;align-items:center;gap:5px;
+  color: var(--verdigris);
+  border:1px solid var(--verdigris);
+  padding:2px 8px;
+  transform: rotate(-3deg);
+  opacity:.8;
 }
-
-/* ---- Dossier / summary ---- */
-.dossier-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  border-bottom:2px solid var(--ink);
-  padding-bottom:14px;
-  margin-bottom:18px;
-  flex-wrap:wrap;
-  gap:14px;
+.hint{
+  font-size:14px;
+  color: var(--ink-soft);
+  font-style:italic;
+  margin: 0 0 16px;
 }
-.dossier-header .id-block input{
-  font-family:'Crimson Pro',serif;
+label{ font-family:'Special Elite', monospace; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft); }
+input[type=text], input[type=number], select, textarea{
+  font-family:'Crimson Text', serif;
   font-size:15px;
-  border:none;
-  border-bottom:1px solid var(--text-soft);
+  background: rgba(255,255,255,0.35);
+  border:1px solid rgba(30,25,17,0.4);
+  padding:6px 8px;
+  color: var(--ink);
+  width:100%;
+}
+textarea{ min-height:70px; resize:vertical; }
+button{
+  font-family:'Special Elite', monospace;
+  font-size:12px;
+  background: var(--wax);
+  color: var(--parchment);
+  border:1px solid var(--wax-dark);
+  padding:9px 16px;
+  cursor:pointer;
+  letter-spacing:.03em;
+  transition: transform .1s ease, background .15s ease;
+}
+button:hover{ background: var(--wax-dark); }
+button:active{ transform: scale(0.97); }
+button.ghost{
   background:transparent;
-  padding:3px 2px;
-  margin:2px 0;
-  color:var(--ink);
-  width:220px;
+  color: var(--verdigris);
+  border:1px solid var(--verdigris);
 }
-.dossier-header label{
-  font-family:'Courier Prime',monospace;
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:.05em;
-  color:var(--text-soft);
-  display:block;
-  margin-top:8px;
-}
-.stamp{
-  font-family:'Cinzel',serif;
-  font-weight:700;
-  font-size:13px;
-  color:var(--rust);
-  border:3px double var(--rust);
-  padding:8px 14px;
-  transform:rotate(-6deg);
-  letter-spacing:.1em;
-  white-space:nowrap;
-}
-.dossier-grid{
+button.ghost:hover{ background: rgba(63,91,79,0.12); }
+button:disabled{ opacity:.4; cursor:not-allowed; }
+
+.grid{ display:grid; gap:14px; }
+.grid-2{ grid-template-columns: 1fr 1fr; }
+.grid-3{ grid-template-columns: repeat(3,1fr); }
+.grid-4{ grid-template-columns: repeat(4,1fr); }
+@media(max-width:700px){ .grid-2,.grid-3,.grid-4{ grid-template-columns:1fr; } }
+
+.field{ display:flex; flex-direction:column; gap:4px; }
+
+.char-row{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns: 90px 1fr 70px 70px;
   gap:10px;
-  margin-bottom:22px;
+  align-items:center;
+  padding:8px 0;
+  border-bottom:1px dashed rgba(30,25,17,0.2);
 }
-@media(max-width:700px){.dossier-grid{grid-template-columns:repeat(2,1fr);}}
-.stat-box{
-  border:1px solid var(--parchment-edge);
-  background:rgba(255,255,255,.35);
-  padding:10px;
+.char-name{ font-family:'Cinzel', serif; font-weight:700; color: var(--wax-dark); }
+.char-half, .char-fifth{ text-align:center; font-size:13px; color: var(--ink-soft); }
+
+.pool-values{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 16px;}
+.pool-chip{
+  font-family:'Special Elite', monospace;
+  border:1px solid var(--brass);
+  padding:4px 10px;
+  background: rgba(169,128,63,0.15);
+  font-size:13px;
+}
+.pool-chip.used{ opacity:.3; text-decoration:line-through; }
+
+.derived-card{
+  border:1px solid rgba(30,25,17,0.3);
+  background: rgba(255,255,255,0.25);
+  padding:14px;
   text-align:center;
 }
-.stat-box .k{
-  font-family:'Courier Prime',monospace;
-  font-size:10px;
-  text-transform:uppercase;
-  color:var(--text-soft);
-  letter-spacing:.06em;
-}
-.stat-box .v{
-  font-family:'Cinzel',serif;
-  font-size:24px;
-  font-weight:600;
-  color:var(--rust);
-}
-.dossier-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
-@media(max-width:750px){.dossier-cols{grid-template-columns:1fr;}}
-.dossier-cols h4{
-  font-family:'Cinzel',serif;
-  color:var(--teal);
-  border-bottom:1px solid var(--teal);
-  padding-bottom:4px;
-  margin:18px 0 8px;
-  font-size:15px;
-}
-.skill-line{
-  display:flex;justify-content:space-between;
-  font-size:14px;
-  padding:2px 0;
-  border-bottom:1px dotted rgba(120,90,40,.3);
-}
-.skill-line b{font-family:'Courier Prime',monospace;color:var(--rust);}
-.print-only{display:none;}
+.derived-card .val{ font-family:'Cinzel',serif; font-size:26px; color:var(--wax-dark); }
+.derived-card .lbl{ font-family:'Special Elite', monospace; font-size:11px; text-transform:uppercase; }
 
-/* ---- Sheet Replica (mimics the official CoC7 1920s PDF layout) ---- */
-.sheet-replica{border:2px solid var(--ink);padding:18px;background:rgba(255,255,255,.15);}
-.sheet-title-bar{
-  text-align:center;font-family:'Cinzel',serif;font-weight:700;
-  font-size:19px;letter-spacing:.08em;text-transform:uppercase;
-  border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px;color:var(--ink);
+table{ width:100%; border-collapse:collapse; font-size:14px; }
+th{ font-family:'Special Elite', monospace; font-size:11px; text-transform:uppercase; text-align:left; border-bottom:2px solid var(--brass); padding:6px 4px; }
+td{ padding:5px 4px; border-bottom:1px solid var(--paper-line); vertical-align:middle;}
+.skill-name{ font-weight:600; }
+.skill-input{ width:56px; text-align:center; }
+.pool-bar{
+  display:flex; gap:16px; align-items:center; margin-bottom:14px;
+  font-family:'Special Elite', monospace; font-size:12px;
 }
-.sheet-idrow{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:8px;}
-.sheet-idrow .field{
-  display:flex;align-items:baseline;gap:6px;flex:1;min-width:140px;
-  border-bottom:1px solid var(--text-soft);padding-bottom:2px;
+.pool-bar .num{ font-family:'Cinzel',serif; font-size:18px; color: var(--wax-dark); }
+.pool-bar .over{ color:var(--wax); font-weight:bold; }
+
+.log{
+  max-height:220px; overflow-y:auto;
+  border:1px solid rgba(30,25,17,0.3);
+  background: rgba(255,255,255,0.3);
+  padding:8px 12px; font-size:13px;
+  font-family:'Special Elite', monospace;
 }
-.sheet-idrow .field label{
-  font-family:'Cinzel',serif;font-size:11px;color:var(--text-soft);white-space:nowrap;
+.log div{ padding:3px 0; border-bottom:1px dashed var(--paper-line); }
+.log .success{ color: var(--verdigris); font-weight:bold; }
+.log .fail{ color: var(--wax); }
+
+.footer-actions{
+  display:flex; gap:10px; justify-content:flex-end; margin-top:20px; flex-wrap:wrap;
 }
-.sheet-idrow .field input,.sheet-idrow .field span.val{
-  border:none;background:transparent;font-family:'Crimson Pro',serif;
-  font-size:15px;flex:1;color:var(--ink);padding:0;
-}
-.sheet-section-label{
-  font-family:'Cinzel',serif;font-weight:700;font-size:13px;text-transform:uppercase;
-  letter-spacing:.08em;color:var(--rust);border-bottom:1px solid var(--rust);
-  padding-bottom:3px;margin:16px 0 8px;
-}
-.char-block{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
-.char-cell{border:1px solid var(--ink);padding:5px 7px;background:rgba(255,255,255,.4);}
-.char-cell .lbl{
-  display:flex;justify-content:space-between;align-items:baseline;
-  font-family:'Cinzel',serif;font-weight:700;font-size:13px;color:var(--ink);
-}
-.char-cell .lbl small{font-family:'Courier Prime',monospace;font-weight:400;font-size:9px;color:var(--text-soft);}
-.char-cell .subrow{display:flex;gap:3px;margin-top:4px;}
-.char-cell .subrow .box{
-  flex:1;border:1px solid var(--parchment-edge);background:#fbf4e2;
-  text-align:center;font-family:'Courier Prime',monospace;font-size:12px;padding:3px 0;
-}
-.char-cell .subhead{
-  display:flex;gap:3px;font-family:'Courier Prime',monospace;font-size:8px;
-  text-transform:uppercase;color:var(--text-soft);margin-top:3px;
-}
-.char-cell .subhead span{flex:1;text-align:center;}
-.insanity-row{
-  display:flex;gap:18px;flex-wrap:wrap;align-items:center;
-  font-family:'Courier Prime',monospace;font-size:11px;
-  border:1px solid var(--ink);padding:8px 12px;margin-bottom:14px;
-}
-.insanity-row .item{display:flex;align-items:center;gap:5px;}
-.insanity-row .box{
-  width:14px;height:14px;border:1px solid var(--ink);display:inline-block;background:#fbf4e2;
-}
-.sheet-skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;}
-.sheet-skill-row{
-  display:grid;grid-template-columns:16px 1fr 26px 26px 26px;gap:3px;
-  align-items:center;font-size:12.5px;padding:2px 0;
-  border-bottom:1px dotted rgba(120,90,40,.25);
-}
-.sheet-skill-row .chk{font-size:13px;text-align:center;}
-.sheet-skill-row .sname{
-  font-family:'Crimson Pro',serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.sheet-skill-row .sname i{color:var(--text-soft);font-size:11px;}
-.sheet-skill-row .sbox{
-  border:1px solid var(--parchment-edge);background:#fbf4e2;text-align:center;
-  font-family:'Courier Prime',monospace;font-size:11px;padding:1px 0;
-}
-.sheet-skill-row.dim{opacity:.45;}
-.sheet-col-head{
-  display:grid;grid-template-columns:16px 1fr 26px 26px 26px;gap:3px;
-  font-family:'Courier Prime',monospace;font-size:8.5px;text-transform:uppercase;
-  color:var(--text-soft);margin-bottom:2px;
-}
-.sheet-col-head span:nth-child(n+3){text-align:center;}
-.sheet-combat-wrap{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px;}
-@media(max-width:700px){.sheet-combat-wrap{grid-template-columns:1fr;}}
-table.sheet-combat{width:100%;border-collapse:collapse;font-size:13px;}
-table.sheet-combat th{
-  font-family:'Courier Prime',monospace;font-size:9.5px;text-transform:uppercase;
-  border-bottom:1px solid var(--ink);padding:4px 5px;text-align:left;
-}
-table.sheet-combat td{
-  border-bottom:1px solid rgba(0,0,0,.15);padding:5px;font-family:'Crimson Pro',serif;
-  height:22px;
-}
-.combat-side{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-.combat-side .char-cell{padding:6px 8px;}
-</style>
-<style>
+
+.print-sheet{ display:none; }
 @media print{
-  body{background:#fff;padding:0;}
-  .tabs,.btn-row,.no-print{display:none !important;}
-  .panel{box-shadow:none;border:none;}
-  .panel::before{display:none;}
-  .print-only{display:flex !important;}
+  body *{ visibility:hidden; }
+  .print-sheet, .print-sheet *{ visibility:visible; }
+  .print-sheet{ display:block; position:absolute; top:0; left:0; width:100%; }
 }
+.print-sheet h2{ font-family:'Cinzel',serif; border-bottom:2px solid #000; }
+.print-sheet h3{ break-after: avoid; }
+.print-sheet table{ margin-bottom:14px; }
 
-.hint{
-  font-family:'Courier Prime',monospace;
-  font-size:11.5px;
-  color:var(--text-soft);
-  background:rgba(0,0,0,.04);
-  border-left:3px solid var(--brass);
-  padding:8px 12px;
-  margin-bottom:16px;
-  line-height:1.6;
+.small{ font-size:12px; color: var(--ink-soft); }
+.step-btn{ padding:3px 8px; font-size:11px; }
+.two-col-list{ columns:2; column-gap:24px; }
+@media(max-width:700px){ .two-col-list{ columns:1; } }
+.checkbox-row{ display:flex; align-items:center; gap:8px; break-inside:avoid; padding:2px 0; }
+.checkbox-row input{ width:auto; }
+
+.wax-seal{
+  width:46px; height:46px; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #9a3030, var(--wax-dark));
+  display:flex; align-items:center; justify-content:center;
+  color: var(--parchment); font-family:'Cinzel',serif; font-size:11px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.5), inset 0 0 6px rgba(0,0,0,0.4);
+  cursor:pointer; user-select:none; border:none;
+  transition: transform .15s ease;
 }
-.warn{color:#a30000;font-weight:600;}
-::-webkit-scrollbar{width:8px;height:8px;}
-::-webkit-scrollbar-thumb{background:var(--brass);}
-::-webkit-scrollbar-track{background:transparent;}
+.wax-seal:hover{ transform: rotate(-8deg) scale(1.05); }
+
+.top-bar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:10px; flex-wrap:wrap;}
+.name-plate{ flex:1; min-width:220px; }
+.name-plate input{ font-family:'Cinzel', serif; font-size:20px; padding:8px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-
+<div class="app">
   <div class="masthead">
-    <div class="eyebrow">Miskatonic Field Office · Est. 1926</div>
-    <h1>Investigator Dossier</h1>
-    <div class="sub">CALL OF CTHULHU — 1920s CHARACTER CREATOR</div>
-    <div class="rule"></div>
+    <div class="eyebrow">Miskatonic Foundation · Confidential Dossier</div>
+    <h1>Investigator Case File</h1>
+    <div class="sub">Call of Cthulhu · 1920s Investigator Creation &amp; Field Advancement</div>
   </div>
 
-  <div class="tabs" id="tabs"></div>
+  <div class="top-bar">
+    <div class="name-plate">
+      <label>Investigator Name</label>
+      <input type="text" id="invName" placeholder="Enter name...">
+    </div>
+    <button class="ghost" id="saveBtn">Save Progress</button>
+    <button class="ghost" id="loadBtn">Load Saved</button>
+    <button class="ghost" id="resetBtn">New File</button>
+  </div>
 
-  <div class="panel" id="panelHost"></div>
-
+  <div class="layout">
+    <div class="tabs" id="tabList"></div>
+    <div class="sheet" id="sheetContent"></div>
+  </div>
 </div>
 
-<script id="occ-data" type="application/json">[{"name":"Accountant","income":"Upper Lower to Middle class","contacts":"Other accountants","skills":["Accounting","Accounting","Accounting","Reputation"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false}]},{"name":"Acrobat","income":"Lower to Lower Middle class","contacts":"Amateur athletic circles, sports writers, circuses, and carnivals","skills":["Bargain","Climb","Dodge","Jump","Other Language","Throw","plus possible employment skills"],"special":"+1 STR and +1 DEX, or +2 DEX","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Dodge","custom":false},{"name":"Jump","custom":false},{"name":"Language (Other)","custom":false},{"name":"Throw","custom":false}]},{"name":"Agency Detective","income":"Lower Middle to Middle class","contacts":"Local law enforcement, clients","skills":["Bargain","Fast Talk","Fist/punch","Grapple","Handgun","Hide","Law","Library Use","Persuade","Psychology","Sneak","Track"],"special":"Immune to sanity loss from corpses, injuries","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Stealth","custom":false},{"name":"Law","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Track","custom":false}]},{"name":"Ambassador","income":"Upper Class","contacts":"Federal government, news media, foreign governments","skills":["Bargain","English","Fast Talk","Other Language","Persuade","Reputation"],"special":"+1 APP, +30 Reputation","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false}]},{"name":"Antique Dealer","income":"Lower Middle to Upper Middle class","contacts":"Local historians, antique dealers","skills":["Accounting","Bargain","Drive Auto","Fast Talk","History","Library Use","Navigate","Persuade","Reputation"],"special":"+1 EDU, 1d20 + 40 points in Antiques.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Drive Auto","custom":false},{"name":"History","custom":false},{"name":"Library Use","custom":false},{"name":"Navigate","custom":false},{"name":"Persuade","custom":false}]},{"name":"Architect","income":"Lower Middle to Upper Middle class","contacts":"Local building and engineering departments, construction firms","skills":["Accounting","Art","Bargain","English","Library Use","Persuade","Psychology","Reputation"],"special":"Special skill of Architectural History, 1d20 + 40 points.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Art / Craft","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Artist","income":"Commercial artists are Lower Middle to Middle class","contacts":"Art galleries, critics, patrons, the advertising industry","skills":["Art","Bargain","History","Library Use","Persuade","Photography","Psychology"],"special":"All artists have a beginning Art History skill of 1d20 + 40 points","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Fast Talk","custom":false},{"name":"History","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Author","income":"Writing ad copy brings a Lower Middle class income. The return for writing other material varies widely.","contacts":"Libraries, other writers, the publishing, advertising, and/or film industries","skills":["Art","English","Fast Talk","Library Use","Other Language","Persuade","Psychology"],"special":"Special skill of Literature History begins at 1d20 + 20 points.","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Library Use","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Bank Robber","income":"Variable","contacts":"You and the members of your gang probably have an extended network of family and friends scattered across the country. Common folk will often help you out: hiding you in a barn, misdirecting law officials, etc.","skills":["Club","Conceal","Drive Auto","Electrical Repair","Electronics","Firearms","Fist/Punch","Grapple","Head Butt","Kick","Knife"],"special":"-6 EDU. Bank robbers are immune to sanity losses from violence against humans. Start with a penalty of -20 to their sanity points. Each harbours a secret phobia that only the keeper knows of.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Firearms (Handgun)","custom":false}]},{"name":"Barber","income":"Upper Lower to Lower Middle class","contacts":"Depends on barber's clientele","skills":["Accounting","Bargain","Reputation","Fast Talk","Persuade","Psychology","Straight Razor"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Fighting (Brawl)","custom":false}]},{"name":"Bartender","income":"Upper Lower to Lower Middle class","contacts":"Customers, possibly gamblers, possibly organized crime","skills":["Accounting","Chemistry","Club","Fast Talk","Firearms","Fist/Punch","Persuade","Psychology"],"special":"-2 EDU. Bartenders often hear secrets about their customers, which can come in handy.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Science","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Bible Salesman","income":"Lower to Upper Lower class","contacts":"Religious publishers","skills":["Accounting","Bargain","Persuade","Psychology"],"special":"+1 CON","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Big Game Hunter","income":"Lower middle class - Upper Middle Class","contacts":"Local government officials, game wardens, past clients","skills":["Bargain","Firearms","First Aid","Hide","Jump","Knife","Listen","Natural history","Other Language","Sneak","Track"],"special":"Big Game Hunters stay cool when charged by large animals/monsters. Calculate sanity loss as usual, but they suffer no adverse effects until the incident is resolved.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"First Aid","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Listen","custom":false},{"name":"Natural World","custom":false},{"name":"Language (Other)","custom":false},{"name":"Track","custom":false}]},{"name":"Book Dealer","income":"Upper Lower to Middle class","contacts":"Bibliographers, book dealers, libraries, universities, and possibly major clients","skills":["Accounting","Bargain","Drive Auto","English","History","Library Use","Navigate","Other Language","Persuade","Reputation"],"special":"+1 EDU, 1d20 + 40 points in Craft (Bookbinding) and Printing History skills.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Drive Auto","custom":false},{"name":"Language (Own)","custom":false},{"name":"History","custom":false},{"name":"Library Use","custom":false},{"name":"Navigate","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false}]},{"name":"Bookie","income":"Middle to Upper class","contacts":"Organized crime, gamblers, local police, sports figures","skills":["Accounting","Bargain","Conceal","Fast Talk","Persuade","Psychology","Reputation"],"special":"-2 EDU","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Boss","income":"Upper Middle to Wealthy","contacts":"News media, finance, big business, organized crime","skills":["Accounting","Bargain","Fast Talk","Persuade","Psychology","Reputation"],"special":"+20 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Bounty Hunter","income":"Upper Lower and Lower Middle class","contacts":"Bail bondsmen, local police","skills":["Accounting","Bargain","Climb","Drive Auto","Electrical Repair","Fast Talk","Firearms","Fist/Punch","Grapple","Head Butt","Hide","Jump","Kick","Law","Persuade","Psychology","Sneak"],"special":"+1 STR, +1 SIZ.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Law","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Boxer/Wrestler","income":"Lower class to Lower Middle class","contacts":"Boxing promoters, sports writers, organized crime","skills":["Fist/Punch","Grapple","Dodge","Head Butt","Kick","Throw"],"special":"+2 CON, +1 STR, -2 EDU","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Dodge","custom":false},{"name":"Throw","custom":false}]},{"name":"Burglar","income":"Lower to Lower Middle class","contacts":"Fences, other burglars. Must keep a low profile.","skills":["Conceal","Climb","Hide","Jump","Listen","Locksmith","Sneak","Spot Hidden"],"special":"-4 to EDU. +20 Spot Hidden.","resolvedSkills":[{"name":"Stealth","custom":false},{"name":"Climb","custom":false},{"name":"Jump","custom":false},{"name":"Listen","custom":false},{"name":"Locksmith","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Bus Driver","income":"Lower Middle class","contacts":"Few","skills":["Accounting","Cartography","Drive Auto/Bus","Electrical Repair","Mechanical Repair","Navigate","Persuade","Psychology"],"special":"-2 EDU","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Navigate","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Catholic Priest","income":"Upper Lower to Upper Middle class","contacts":"Church hierarchy, local congregation, community leaders.","skills":["Accounting","Bargain","English","Latin","Library Use","Occult","Other Language","Persuade","Psychology","Reputation"],"special":"Add 20 points to Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Language (Other)","custom":false},{"name":"Library Use","custom":false},{"name":"Occult","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Clergyman","income":"Lower Middle to Upper class.","contacts":"Specific church hierarchy, congregation, local community leaders","skills":["Accounting","Bargain","English","Library Use","Persuade","Psychology","Reputation"],"special":"+10 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Clerk","income":"Upper Lower to Lower Middle class","contacts":"Other office workers","skills":["Accounting","Bargain","Reputation","English","Fast Talk","Persuade","Psychology"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Cocktail Waitress","income":"Upper Lower to Lower Middle class","contacts":"Customers, possibly gamblers, possibly organized crime","skills":["Accounting","Fast Talk","Persuade","Psychology"],"special":"+1 APP, -2 EDU","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Communist/Radical","income":"Generally a non-profit enterprise","contacts":"Other radicals, artists, writers, unions","skills":["Club","Fast Talk","Fist/Punch","Grapple","Handgun","Head Butt","Kick","Other Language","Persuade","Psychology"],"special":"","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Company Officer/Executive","income":"Upper Middle class to Wealthy","contacts":"Business and finance worlds, old college connections, Masons or other fraternal groups, local and federal governments.","skills":["Accounting","Bargain","English","Fast Talk","Persuade","Psychology","Reputation"],"special":"+20 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Columnist","income":"Lower Middle to Upper Middle class","contacts":"News industry, others depending on the type of column.","skills":["Bargain","English","Fast Talk","Persuade","Psychology","Reputation"],"special":"","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Con Man","income":"Lower to Lower Middle class","contacts":"Other con men.","skills":["Bargain","Disguise","Fast Talk","Listen","Persuade","Psychology","Spot Hidden"],"special":"Immune to Fast Talk and Persuade; even Psychology is ineffective unless the user knows the con man well.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Disguise","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Deacon/Elder","income":"Unpaid","contacts":"Church hierarchy, the congregation, local business and community leaders","skills":["Accounting","Bargain","Fast Talk","Persuade","Psychology","Reputation","plus employment skills"],"special":"Add 10 to Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Deep-sea Diver","income":"Upper Lower to Middle class","contacts":"Coast Guard, smugglers","skills":["Diving","Mechanical Repair","Natural History (Marine)","Pilot Boat","Spot Hidden","Swim"],"special":"+1 to CON. 20 bonus points to Spot Hidden.","resolvedSkills":[{"name":"Swim","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Natural World","custom":false},{"name":"Pilot","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Dentist","income":"Lower Middle to Upper Middle class","contacts":"Clientele","skills":["Accounting","Bargain","Chemistry","First Aid","Library Use","Medicine","Persuade","Pharmacy","Psychology","Reputation"],"special":"+10 Reputation. Access to anaesthetics and similar.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Science","custom":false},{"name":"First Aid","custom":false},{"name":"Library Use","custom":false},{"name":"Medicine","custom":false},{"name":"Persuade","custom":false},{"name":"Pharmacy","custom":true},{"name":"Psychology","custom":false}]},{"name":"Designer","income":"Lower Middle to Upper Middle class","contacts":"Advertising, stage, furnishings, architectural, other","skills":["Accounting","Art or Craft","Bargain","Electrical Repair","Mechanical Repair","Photography","Psychology"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Art or Craft","custom":true},{"name":"Fast Talk","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Art / Craft","custom":false},{"name":"Psychology","custom":false}]},{"name":"Dilettante","income":"Upper Lower to Wealthy","contacts":"Variable, but usually people of your own background and tastes.","skills":["Reputation","plus four different areas of interest."],"special":"","resolvedSkills":[]},{"name":"DJ","income":"Lower to Upper Lower class","contacts":"Musicians, record companies, music scene, customers","skills":["Club","Fast Talk","Firearms","Fist/Punch","Listen","Persuade","Psychology"],"special":"-2 EDU.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Drifter","income":"Pauper","contacts":"Other hobos/drifters, a few friendly railway guards, soft touches in numerous towns","skills":["Bargain","Climb","Fast Talk","Hide","Jump","Listen","Natural History","Sneak","Spot Hidden","Persuade"],"special":"Knowledge of hobos' secret language. Good grasp of geography, can fit in quickly in most towns.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Listen","custom":false},{"name":"Natural World","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Persuade","custom":false}]},{"name":"Editor","income":"Lower Middle to Upper Middle class","contacts":"The news industry, local government, others","skills":["Accounting","Bargain","English","Fast Talk","Persuade","Psychology","Reputation"],"special":"-10 starting Sanity.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Elected official","income":"Middle to Upper class","contacts":"Government, news media, foreign governments, possibly organized crime","skills":["Bargain","English","Fast Talk","Persuade","Psychology","Reputation"],"special":"+2 APP. +5 - +50 to Reputation, depending on the office.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Entertainer","income":"Upper Lower to Lower Middle class","contacts":"Vaudeville, Broadway stage, film industry, and entertainment critics.","skills":["Art(s)","Disguise","English","Fast Talk","Persuade","Psychology"],"special":"+1 to APP, and either +1 to DEX or 50 bonus skill points to entertainment-related skills.","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Disguise","custom":false},{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Explorer","income":"Middle class and higher, depending on success","contacts":"Major libraries and universities, monied patrons, other explorers, publishers, foreign government officials","skills":["Climb","Dodge","Firearms","First Aid","History","Jump","Medicine","Natural History","Navigate","Other Language","Photography","Swim","possibly Archaeology","Anthropology or other scholarly skill."],"special":"+1 to CON. Add 20 points to Persuade roll when dealing with a primitive people or a foreign government.","resolvedSkills":[{"name":"Climb","custom":false},{"name":"Dodge","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"First Aid","custom":false},{"name":"History","custom":false},{"name":"Jump","custom":false},{"name":"Medicine","custom":false},{"name":"Natural World","custom":false},{"name":"Navigate","custom":false},{"name":"Language (Other)","custom":false},{"name":"Art / Craft","custom":false},{"name":"Swim","custom":false},{"name":"Anthropology or other scholarly skill.","custom":true}]},{"name":"Farmer/Farm Hand","income":"upper Lower to Lower middle class","contacts":"Local bank, local politicians, state agricultural department","skills":["Accounting","Axe","Bargain","Chemistry","Climb","Drive Auto/Tractor","Electrical Repair","First Aid","Jump","Mechanical Repair","Medicine (veterinary)","Natural History","Operate Heavy Machinery","Reputation"],"special":"+1 STR, +1 CON. +20 Reputation if you own the farm.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Science","custom":false},{"name":"Climb","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"First Aid","custom":false},{"name":"Jump","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Medicine","custom":false},{"name":"Natural World","custom":false}]},{"name":"Federal Agent","income":"Lower Middle to Upper Middle class","contacts":"Federal contacts, possibly organized crime","skills":["Bargain","Computer Use","Drive Auto","Fast Talk","Firearms","Fist/Punch","Grapple","Hide","Law","Persuade","Sneak","Spot Hidden","Track"],"special":"Immune to sanity loss for death/injury","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Computer Use","custom":true},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Law","custom":false},{"name":"Persuade","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Track","custom":false}]},{"name":"Fence","income":"Lower Middle to Upper Middle class, depending on the type of goods fenced","contacts":"Street criminals, organized crime, police, your suppliers and customers from the community","skills":["Accounting","Bargain","Conceal","Fast Talk","Persuade","Psychology","Reputation"],"special":"-4 EDU","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Field Researcher","income":"Middle to Upper Middle class","contacts":"Other scholars in your field, grant foundations, news media, foreign government officials, corporate sponsors, patrons","skills":["Accounting","Bargain","Climb","First Aid","Jump","Library Use","Other Language","Persuade","Reputation","up to three fields of study."],"special":"+2 EDU, +1 CON, +20 Reputation.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"First Aid","custom":false},{"name":"Jump","custom":false},{"name":"Library Use","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false}]},{"name":"Film Crew","income":"Lower Middle class","contacts":"The film industry, associated unions","skills":["Art(s)","Climb","Drive Automobile","Electrical Repair","Mechanical Repair","Photography"],"special":"","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Climb","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false}]},{"name":"Film Star","income":"Pauper to Wealthy","contacts":"The film industry, newspaper/tv critics, organized crime, actor's guild","skills":["Art","Bargain","Disguise","English","Fast Talk","Persuade","Psychology"],"special":"+1 to APP","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Fast Talk","custom":false},{"name":"Disguise","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Fireman","income":"Lower Middle to Upper Middle class","contacts":"A few civic amenities","skills":["Axe","Climb","Dodge","First Aid","Jump","Reputation","Roping"],"special":"+1 STR, +2 CON. Special skill, Fire Fighting, 1d20 + 40 points.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Climb","custom":false},{"name":"Dodge","custom":false},{"name":"First Aid","custom":false},{"name":"Jump","custom":false}]},{"name":"Foreign Correspondent","income":"Lower Middle to Upper Middle class","contacts":"The worldwide news industry, foreign governments, military, possibly others","skills":["Bargain","Conceal","Fast Talk","Hide","Other Language","Persuade","Psychology","Sneak"],"special":"","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Forger/Counterfeiter","income":"Upper Lower to Upper Middle class","contacts":"Organized crime, street criminals, businessmen","skills":["Accounting","Art","Bargain","Conceal","Counterfeit/Forge","Spot Hidden","Persuade","Psychology"],"special":"Special skills: Art (Drawing), Art (Engraving), knowledge of inks, paper, printing processes, etc.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Art / Craft","custom":false},{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Forester","income":"Upper Lower class","contacts":"Few","skills":["Axe","Bargain","Block","Climb","Fist/Punch","Grapple","Head Butt","Kick","Jump"],"special":"+2 STR, +1 CON, +1 SIZ, -2 EDU","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Jump","custom":false}]},{"name":"Forensic Investigator","income":"Lower Middle to Middle Class","contacts":"Law enforcement, local labs, chemical supply outlets","skills":["Biology","Chemistry","Law","Medicine","Pharmacy","Photography","Spot Hidden"],"special":"Immune to sanity losses caused by death/injury.","resolvedSkills":[{"name":"Science","custom":false},{"name":"Law","custom":false},{"name":"Medicine","custom":false},{"name":"Pharmacy","custom":true},{"name":"Art / Craft","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Forensic Surgeon","income":"Middle to Upper Middle class","contacts":"Laboratory facilities, law enforcement, and medical profession","skills":["Biology","Chemistry","First Aid","Forensic Surgery","Library Use","Medicine","Pharmacy","Reputation"],"special":"Immune to sanity loss by gore/bad smells. +20 Reputation.","resolvedSkills":[{"name":"Science","custom":false},{"name":"First Aid","custom":false},{"name":"Medicine","custom":false},{"name":"Library Use","custom":false},{"name":"Pharmacy","custom":true}]},{"name":"Gambler","income":"Lower to Upper Middle class","contacts":"Bookies, organized crime, street scene","skills":["Accounting","Bargain","Conceal","Fast Talk","Listen","Persuade","Psychology","Spot Hidden"],"special":"+10 Luck","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Gangster","income":"Middle class to wealthy","contacts":"Organized crime, street scene, police, city government, politicians, judges, DAs, unions, etc.","skills":["Bargain","Club","Conceal","Drive Auto","Firearms","Fist/Punch","Grapple","Head Butt","Kick","Knife","Persuade","Psychology","Reputation"],"special":"-6 EDU. Most gangsters are immune to sanity losses from witnessing murder or violence. All gangsters subtract 15 starting sanity, and harbour a secret phobia.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Gardener","income":"Upper Lower to Lower class","contacts":"None","skills":["Bargain","Shovel","plus up to three areas of interest"],"special":"+1 STR, +1 CON.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false}]},{"name":"Golf Pro","income":"Middle to Upper Middle class","contacts":"Other pros, sports writers, wealthy/influential club members","skills":["Bargain","Club (golf club)","Reputation","Persuade","Psychology","Spot Hidden"],"special":"+1 CON, -2 EDU","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Gravedigger","income":"Upper Lower to Lower class","contacts":"None","skills":["Bargain","Shovel","plus up to three areas of interest"],"special":"+1 STR, +1 CON. Immune to sanity from visiting graveyards at night, unearthing graves, etc.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false}]},{"name":"Hacker","income":"Lower to Upper Lower class","contacts":"Other hackers, usually anonymously","skills":["Computer Use","Electrical Repair","Electronics","Fast Talk","Internet Use","Library Use","Other Language","Physics","Programming"],"special":"-1 APP, +20 Computer Use.","resolvedSkills":[{"name":"Computer Use","custom":true},{"name":"Elec. Repair","custom":false},{"name":"Fast Talk","custom":false},{"name":"Internet Use","custom":true},{"name":"Library Use","custom":false},{"name":"Language (Other)","custom":false},{"name":"Science","custom":false},{"name":"Programming","custom":true}]},{"name":"Hired Goon","income":"Upper Lower to Middle class","contacts":"Organized crime, street scene, local cops, local ethnic community","skills":["Club","Conceal","Drive Auto/Truck","Firearms","Fist/Punch","Grapple","Head Butt","Kick","Knife"],"special":"-6 EDU. Half sanity loss due to violence against humans. -15 base sanity.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false}]},{"name":"Hit Man","income":"Upper Lower to Upper Middle class","contacts":"Few, mostly underworld.","skills":["Bargain","Club","Conceal","Firearms","Fist/Punch","Grapple","Head Butt","Kick","Knife","Sneak","Hide"],"special":"-6 EDU. Immune to sanity loss for violence against humans, -25 base sanity, 1d2 secret phobias.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Firearms (Handgun)","custom":false}]},{"name":"Hobo","income":"Pauper","contacts":"other hobos, a few friendly railway guards, soft touches in numerous towns","skills":["Bargain","Climb","Fast Talk","Hide","Jump","Listen","Natural History","Sneak","Spot Hidden","Persuade"],"special":"Knowledge of hobos' secret language.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Listen","custom":false},{"name":"Natural World","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Persuade","custom":false}]},{"name":"Hooker","income":"Lower to Upper Middle class","contacts":"Street scene, police, possibly organized crime, personal clientele","skills":["Bargain","Conceal","Fast Talk","Hide","Persuade","Psychology"],"special":"+1 APP, -2 EDU","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Journalist","income":"Upper Lower to Middle class","contacts":"news industry, government and politics, finance, manufacturing, sports, police, organized crime, street scene, high society.","skills":["Bargain","Climb","Conceal","Disguise","English","Fast Talk","Hide","Jump","Listen","Persuade","Psychology","Sneak","Spot Hidden"],"special":"","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Stealth","custom":false},{"name":"Disguise","custom":false},{"name":"Language (Own)","custom":false},{"name":"Jump","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Judge","income":"Middle to Upper class","contacts":"Legal connections, possibly organized crime","skills":["Bargain","English","Fast Talk","Law","Library Use","Persuade","Psychology","Reputation"],"special":"+40 Reputation","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Law","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Lawyer","income":"Lower Middle to Upper class","contacts":"Legal connections, possibly criminal connections","skills":["Accounting","Bargain","English","Fast Talk","Law","Library Use","Persuade","Psychology","Reputation"],"special":"Licensed attorneys get +20 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Law","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Librarian","income":"Lower Middle to Middle class","contacts":"Few","skills":["Accounting","English","Library Use","Other Language","up to three favourite reading topics"],"special":"+2 EDU, 1d20 Library Use","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false},{"name":"Language (Other)","custom":false}]},{"name":"Loan Shark","income":"Middle to Upper class","contacts":"Organized crime, gamblers, police, any debtor owing him a favour","skills":["Accounting","Bargain","Fast Talk","Persuade","Psychology","Reputation"],"special":"-2 EDU","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Lumberjack","income":"Upper Lower class","contacts":"Few","skills":["Axe","Bargain","Block","Climb","Fist/Punch","Grapple","Head Butt","Kick","Jump"],"special":"+2 STR, +1 CON, +1 SIZ, -2 EDU","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Jump","custom":false}]},{"name":"Manager/Coach","income":"Upper Lower to Upper Middle class","contacts":"Athletic circles, sports writers, wealthy and influential alumnae","skills":["Accounting","Bargain","Block","Dodge","Fast Talk","First Aid","Head Butt","Kick","Persuade","Psychology"],"special":"+1 to SIZ","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Dodge","custom":false},{"name":"First Aid","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Medical Technician","income":"Lower Middle to Middle class","contacts":"Medical and Hospital laboratory equipment, drugs, chemicals","skills":["Biology","Chemistry","Electrical Repair","Library Use","Mechanical Repair","Medicine","Pharmacy","Photography"],"special":"+10 Reputation","resolvedSkills":[{"name":"Science","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Library Use","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Medicine","custom":false},{"name":"Pharmacy","custom":true},{"name":"Art / Craft","custom":false}]},{"name":"Mental Hospital Attendant","income":"Upper Lower class","contacts":"Access to medical records, drugs, and other medical supplies","skills":["Club","Fast Talk","First Aid","Fist/Punch","Grapple","Head Butt","Kick","Listen","Persuade","Psychology","Sneak"],"special":"+1 STR, +1 SIZ, -2 EDU","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Fast Talk","custom":false},{"name":"First Aid","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Stealth","custom":false}]},{"name":"Mercenary","income":"Lower Middle to Middle class","contacts":"Mercenary networks, illegal arms dealers, small governments, multinational corporations","skills":["Bargain","Bayonet","Climb","Club","Firearms","Fist/Punch","Garrote","Grapple","Head Butt","Hide","Jump","Kick","Knife","Navigate","Track","Sneak","Swim"],"special":"100 bonus points to combat/weapon skills","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Climb","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Navigate","custom":false},{"name":"Track","custom":false},{"name":"Swim","custom":false}]},{"name":"Military Officer","income":"Upper Lower to Upper Middle class","contacts":"Military, federal government","skills":["Bargain","Dodge","Fast Talk","Fist/Punch","Grapple","Handgun","Head Butt","Hide","Jump","Kick","Navigate","Persuade","Psychology","Sneak","Reputation"],"special":"+1 EDU, +10 Reputation","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Dodge","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Navigate","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Miner","income":"Upper Lower class","contacts":"Union officials and activists","skills":["Chemistry","Climb","Geology","Jump","Operate Heavy Machinery","Spot Hidden"],"special":"+1 STR, -1 CON, -2 EDU. +20 to Spot Hidden in the dark. Immune to claustrophobia, faster crawling speed.","resolvedSkills":[{"name":"Science","custom":false},{"name":"Climb","custom":false},{"name":"Jump","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Missionary","income":"Pauper to Lower Middle class","contacts":"Church hierarchy, foreign officials","skills":["Anthropology","Bargain","English","Occult","Other Language","Persuade","Psychology"],"special":"+1 CON","resolvedSkills":[{"name":"Anthropology","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Occult","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Mountain Climber","income":"Lower Middle class or better.","contacts":"other climbers, park rangers, foreign governments, patrons","skills":["Climb","First Aid","Jump","Listen","Navigate","Other Language","Photography","Track","possibly employment skills"],"special":"+1 STR and +1 CON. Will never suffer fear from heights unless specifically struck by a phobia.","resolvedSkills":[{"name":"Climb","custom":false},{"name":"First Aid","custom":false},{"name":"Jump","custom":false},{"name":"Listen","custom":false},{"name":"Navigate","custom":false},{"name":"Language (Other)","custom":false},{"name":"Art / Craft","custom":false},{"name":"Track","custom":false}]},{"name":"Museum Curator","income":"Upper Lower to Upper Middle class","contacts":"Local universities, scholars, publishers, museum patrons","skills":["Accounting","Bargain","English","Library Use","Persuade","Reputation"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false}]},{"name":"Musician","income":"Lower Middle class","contacts":"Other musicians, the musician's union, patrons","skills":["Accounting","Art(s)","Bargain","Fast Talk","Listen","Persuade","Psychology"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Art / Craft","custom":false},{"name":"Fast Talk","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"News Chopper Pilot","income":"Upper Lower to Middle class","contacts":"News industry, city planners, mechanics, copter manufacturers","skills":["Bargain","Cartography","Climb","English","Listen","Meteorology","Persuade","Pilot Helicopter","Spot Hidden"],"special":"May have access to a helicopter.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Navigate","custom":false},{"name":"Climb","custom":false},{"name":"Language (Own)","custom":false},{"name":"Listen","custom":false},{"name":"Science","custom":false},{"name":"Persuade","custom":false},{"name":"Pilot","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Nurse","income":"Lower Middle to Middle class","contacts":"Access to drugs, equipment, medical records","skills":["Biology","Computer Use","First Aid","Medicine","Persuade","Pharmacy","Psychology","Reputation"],"special":"+10 reputation. Nurses are immune to sanity loss due to injury and death.","resolvedSkills":[{"name":"Science","custom":false},{"name":"Computer Use","custom":true},{"name":"First Aid","custom":false},{"name":"Medicine","custom":false},{"name":"Persuade","custom":false},{"name":"Pharmacy","custom":true},{"name":"Psychology","custom":false}]},{"name":"Occultist","income":"Pauper to Lower class","contacts":"Libraries, occult societies, other occultists","skills":["Anthropology","English","History","Library Use","Occult","Other Language"],"special":"May have reduced sanity loss for seeing unearthly/alien sights.","resolvedSkills":[{"name":"Anthropology","custom":false},{"name":"Language (Own)","custom":false},{"name":"History","custom":false},{"name":"Library Use","custom":false},{"name":"Occult","custom":false},{"name":"Language (Other)","custom":false}]},{"name":"Painter/Sculptor","income":"Commercial artists are Lower Middle to Middle class","contacts":"Art galleries, critics, patrons, the advertising industry","skills":["Art","Bargain","History","Library Use","Persuade","Photography","Psychology"],"special":"All artists have a beginning Art History skill of 1d20 + 40 points","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Fast Talk","custom":false},{"name":"History","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Parapsychologist","income":"Upper Lower to Lower Middle class","contacts":"Universities, parapsychological publications","skills":["Anthropology","Electrical Repair","Library Use","Mechanical Repair","Occult","Photography"],"special":"","resolvedSkills":[{"name":"Anthropology","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Library Use","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Occult","custom":false},{"name":"Art / Craft","custom":false}]},{"name":"Pharmacist","income":"Middle to Upper Middle class","contacts":"Access to various drugs, possible good standing in local community, local physicians and hospitals","skills":["Accounting","Bargain","Biology","Chemistry","English","First Aid","Latin","Library Use","Pharmacy","Persuade","Psychology","Reputation"],"special":"+10 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Science","custom":false},{"name":"Language (Own)","custom":false},{"name":"First Aid","custom":false},{"name":"Language (Other)","custom":false},{"name":"Library Use","custom":false},{"name":"Pharmacy","custom":true},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Photographer","income":"Lower Middle to Middle class","contacts":"The advertising, news, and/or film industries, possibly film and camera manufacturers","skills":["Accounting","Chemistry","Photography","Persuade","Physics","Psychology"],"special":"Photographers have a dark Room skill equal to their photography skill.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Science","custom":false},{"name":"Art / Craft","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Photojournalist","income":"Lower Middle to Middle class","contacts":"The news industry, possibly film and camera manufacturers","skills":["Climb","Bargain","English","Fast Talk","Jump","Other Language","Persuade","Photography","Psychology"],"special":"","resolvedSkills":[{"name":"Climb","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Jump","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Art / Craft","custom":false},{"name":"Psychology","custom":false}]},{"name":"Physician","income":"Middle to Upper class","contacts":"High community status","skills":["Accounting","Bargain","Biology","Chemistry","First Aid","Latin","Library Use","Medicine","Persuade","Pharmacy","Psychoanalysis","Psychology","Reputation"],"special":"+30 Reputation. Immune to sanity loss due to injury/death.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Science","custom":false},{"name":"First Aid","custom":false},{"name":"Language (Other)","custom":false},{"name":"Library Use","custom":false},{"name":"Medicine","custom":false},{"name":"Persuade","custom":false},{"name":"Pharmacy","custom":true},{"name":"Psychoanalysis","custom":false},{"name":"Psychology","custom":false}]},{"name":"Pick Pocket","income":"Lower to Upper Lower class","contacts":"Street scene; also a few cops from previous pinches.","skills":["Conceal","Fast Talk","Hide","Listen","Sleight of Hand","Sneak","Spot Hidden"],"special":"","resolvedSkills":[{"name":"Stealth","custom":false},{"name":"Fast Talk","custom":false},{"name":"Listen","custom":false},{"name":"Sleight of Hand","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Pilot","income":"Middle to Upper Middle class","contacts":"Other pilots, airline personnel, mechanics, navigators, possibly smugglers.","skills":["Astronomy","Electrical Repair","Electronics","Mechanical Repair","Navigate","Operate Heavy Machinery","Physics","Pilot"],"special":"May have access to airfields and aircraft.","resolvedSkills":[{"name":"Science","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Navigate","custom":false},{"name":"Pilot","custom":false}]},{"name":"Plastic Surgeon","income":"Middle to Upper Middle class","contacts":"Medical profession, Hollywood, possibly criminal figures","skills":["Accounting","Bargain","Biology","Chemistry","First Aid","Latin","Library Use","Medicine","Pharmacy","Persuade","Psychology","Reputation"],"special":"+20 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Science","custom":false},{"name":"First Aid","custom":false},{"name":"Language (Other)","custom":false},{"name":"Library Use","custom":false},{"name":"Medicine","custom":false},{"name":"Pharmacy","custom":true},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Police Detective","income":"Lower Middle to Middle class","contacts":"Law enforcement, street scene, coroner's office, possibly organized crime","skills":["Bargain","Drive Auto","Fast Talk","Handgun","Law","Listen","Persuade","Psychology","Spot Hidden","Track"],"special":"Immune to sanity losses caused by death/injury. Immune to most Fast Talk and Persuade attempts.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Law","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Track","custom":false}]},{"name":"Policeman","income":"Lower Middle to Middle class","contacts":"Law enforcement, local shopkeeps, street scene, possibly organized crime","skills":["Club","Drive Automobile","Firearms","Fist/Punch","Grapple","Kick","Law","Persuade","Track"],"special":"+1 STR, +1 SIZ. +50 to any one weapon or melee skill. Immune to sanity losses caused by death/injury.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Law","custom":false},{"name":"Persuade","custom":false},{"name":"Track","custom":false}]},{"name":"Practising Attorney","income":"Lower Middle to Upper class","contacts":"Legal connections, possibly criminal connections","skills":["Accounting","Bargain","English","Fast Talk","Law","Library Use","Persuade","Psychology","Reputation"],"special":"Licensed attorneys get +20 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Law","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Preacher","income":"Pauper to Lower class","contacts":"Speaks with God","skills":["Bargain","English","Fast Talk","Hide","Persuade","Psychology","Sneak"],"special":"-20 to base sanity, but generally immune to temporary insanity.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Stealth","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Private Investigator","income":"Upper Lower to Lower Middle class","contacts":"Many law and criminal connections, newspaper, morgues, telephone operators, secretaries","skills":["Accounting","Bargain","Climb","Computer Use","Disguise","Drive Auto","Fast Talk","Fist/Punch","Grapple","Head Butt","Hide","Jump","Law","Library Use","Persuade","Sneak","Swim","Track"],"special":"Immune to sanity losses caused by death/injury.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Computer Use","custom":true},{"name":"Disguise","custom":false},{"name":"Drive Auto","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Jump","custom":false},{"name":"Law","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Swim","custom":false},{"name":"Track","custom":false}]},{"name":"Professional Sports Athlete","income":"Lower class for minor leaguers, Lower Middle class and above for majors","contacts":"Sports personalities, sports writers, gamblers","skills":["Block","Club (baseball bat)","Dodge","Grapple","Head Butt","Jump","Kick","Spot Hidden","Throw"],"special":"+1 CON and +1 to either STR, SIZ, DEX, or movement rate. -2 EDU","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Dodge","custom":false},{"name":"Jump","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Throw","custom":false}]},{"name":"Professor/Teacher","income":"Lower Middle to Upper Middle class","contacts":"Scholars within your speciality, universities and libraries.","skills":["English","Library Use","Persuade","Reputation","and up to three fields of study."],"special":"+2 EDU, +10 Reputation.","resolvedSkills":[{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false}]},{"name":"Programmer","income":"Lower to Middle class","contacts":"Other programmers, hackers, customers","skills":["Accounting","Computer use","Electrical Repair","Electronics","Fast Talk","Internet Use","Library Use","Other Language","Programming","up to 2 areas of specialization."],"special":"-1 APP, -1 SIZ, -1 CON. +1d20 + 40 to Programming, +20 to Computer Use.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Computer use","custom":true},{"name":"Elec. Repair","custom":false},{"name":"Fast Talk","custom":false},{"name":"Internet Use","custom":true},{"name":"Library Use","custom":false},{"name":"Language (Other)","custom":false},{"name":"Programming","custom":true}]},{"name":"Prosecuting Attorney","income":"Lower Middle to Upper Middle class, depending on practise","contacts":"Legal connections, possibly organized crime","skills":["Bargain","English","Fast Talk","Law","Library Use","Persuade","Psychology","Reputation"],"special":"+30 reputation","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Law","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Protestant Minister","income":"Lower Middle to Upper class.","contacts":"Specific church hierarchy, congregation, local community leaders","skills":["Accounting","Bargain","English","Library Use","Persuade","Psychology","Reputation"],"special":"+10 Reputation","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Psychologist","income":"Lower Middle to Middle class","contacts":"The psychological community.","skills":["Accounting","Bargain","Library Use","Persuade","Psychoanalysis","Psychology"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Library Use","custom":false},{"name":"Persuade","custom":false},{"name":"Psychoanalysis","custom":false},{"name":"Psychology","custom":false}]},{"name":"Punk","income":"Pauper to Lower class","contacts":"Street criminals, other punks, the local fence, maybe the local gangster, certainly the local police","skills":["Club","Fist/Punch","Grapple","Head Butt","Kick","Knife","Throw"],"special":"-6 EDU","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Throw","custom":false}]},{"name":"Rabbi","income":"Lower class to Upper Middle class","contacts":"Jewish scholars, the local Jewish community","skills":["English","Hebrew","History","Library Use","Occult","Other Language","Persuade","Psychology","Reputation"],"special":"+30 Reputation","resolvedSkills":[{"name":"Language (Own)","custom":false},{"name":"Language (Other)","custom":false},{"name":"History","custom":false},{"name":"Library Use","custom":false},{"name":"Occult","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Racecar Driver","income":"Widely variable.","contacts":"auto and boat manufacturing interests, possibly Hollywood stunt driving connections.","skills":["Drive Automobile","Electrical Repair","Mechanical Repair","Pilot Boat","Psychology","Spot Hidden"],"special":"Practised drivers and pilots can pull off certain 'stunts' with their machines, even crashing or rolling an automobile with comparative control and safety.","resolvedSkills":[{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Pilot","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Ranch Hand/Cowboy","income":"Lower to Lower Middle class","contacts":"Local bank, local politicians, state agricultural department","skills":["Accounting","Bargain","Craft","Drive Auto","Firearms","First Aid","Jump","Medicine (veterinary)","Natural History","Reputation","Ride"],"special":"+1 STR, +1 CON, +20 Reputation if you own the ranch.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Art / Craft","custom":false},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"First Aid","custom":false},{"name":"Jump","custom":false},{"name":"Medicine","custom":false},{"name":"Natural World","custom":false},{"name":"Ride","custom":false}]},{"name":"Reporter","income":"Upper Lower to Middle class","contacts":"news industry, government and politics, finance, manufacturing, sports, police, organized crime, street scene, high society.","skills":["Bargain","Climb","Conceal","Disguise","English","Fast Talk","Hide","Jump","Listen","Persuade","Psychology","Sneak","Spot Hidden"],"special":"","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Climb","custom":false},{"name":"Stealth","custom":false},{"name":"Disguise","custom":false},{"name":"Language (Own)","custom":false},{"name":"Jump","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Researcher","income":"Lower Middle to Upper Middle class","contacts":"Other scholars in your field, access to corporation libraries and laboratories, possible funding for pet projects.","skills":["English","Library Use","Reputation","and up to three fields of study."],"special":"+3 EDU","resolvedSkills":[{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false}]},{"name":"Sailor","income":"Upper Lower to Middle class","contacts":"Military, Veterans' Administration","skills":["Climb","Fist/Punch","Grapple","Handgun","Head Butt","Jump","Kick","Navigate","Rifle","Swim."],"special":"-2 EDU","resolvedSkills":[{"name":"Climb","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Jump","custom":false},{"name":"Navigate","custom":false},{"name":"Firearms (Rifle/Shotgun)","custom":false},{"name":"Swim","custom":false}]},{"name":"Salesman","income":"Lower Middle to Upper Middle class","contacts":"Particular to the specific area of business or industry the salesman is involved with","skills":["Accounting","Bargain","Fast Talk","Persuade","Psychology","Reputation"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Secretary","income":"Upper Lower to Middle Class","contacts":"Other office workers","skills":["Accounting","Reputation","Computer Use","English","Fast Talk","Persuade","Psychology"],"special":"Special skills include things like Typing and Shorthand","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Computer Use","custom":true},{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Shifty Accountant/Lawyer","income":"Middle to Upper Middle class","contacts":"Organized crime, finance, DAs, and Judges","skills":["Accounting","Bargain","English","Fast Talk","Law","Persuade","Psychology","Reputation"],"special":"Due to your position, you can usually lay your hands on large amounts of money.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Law","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Small Business Owner","income":"Middle to Upper Class","contacts":"Those within the realm of his particular business and finance needs: bankers, suppliers, customers, etc.","skills":["Accounting","Bargain","Reputation","Fast Talk","Persuade","Psychology"],"special":"Add 20 to reputation; add an extra 30 points to any skill or skills applicable to the business.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Smuggler","income":"Lower Middle to Upper Middle class","contacts":"Organized crime, Coast Guard, US Customs Officials","skills":["Accounting","Bargain","Conceal","Fast Talk","Firearms","Listen","Navigate","Other Language","Persuade","Pilot Aircraft/Boat","Psychology","Spot Hidden"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Stealth","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Listen","custom":false},{"name":"Navigate","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Pilot","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Soldier/Marine","income":"Upper Lower to Middle class","contacts":"Military, Veteran's Administration","skills":["Bayonet","Fist/Punch","Grapple","Head Butt","Kick","Knife","Rifle","Throw","plus specialities such as Artillery","Drive Tank","Electrical Repair","Mechanical Repair","Medicine","Radio Operator"],"special":"-2 EDU. 50 bonus points to combat/firearms skills. Veterans are immune to sanity losses due to injury/death, but suffer from a secret phobia.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Firearms (Rifle/Shotgun)","custom":false},{"name":"Throw","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Medicine","custom":false},{"name":"Radio Operator","custom":true}]},{"name":"Spy","income":"Lower Middle to Upper Middle class","contacts":"Generally only the person the spy reports to, and any help or connections developed under cover.","skills":["Bargain","Disguise","Fast Talk","Firearms","Hide","Knife","Listen","Other Language","Persuade","Psychology","Sneak","Spot Hidden"],"special":"Generally immune to Fast Talk, Persuade, and Psychology.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Disguise","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Stealth","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Listen","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Stage Actor","income":"Upper Lower to Lower Middle class","contacts":"Theatre industry, newspaper critics, actor's guild","skills":["Art","Disguise","English","Fast Talk","Persuade","Psychology"],"special":"+1 to APP. Actors are skilled at disguising their emotions and are difficult to analyze with Psychology.","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Disguise","custom":false},{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Stage Hand","income":"Pauper to Upper Lower class","contacts":"Theatre industry, actor's guild","skills":["Art(s)","Craft(s)","English","Fast Talk","Disguise","Persuade","Psychology"],"special":"","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Disguise","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Stock Broker","income":"Upper Middle class to Wealthy","contacts":"Business and finance worlds, hungry investors","skills":["Accounting","Bargain","English","Fast Talk","Persuade","Psychology","Reputation"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Language (Own)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Student/Intern","income":"Pauper to Upper Lower class","contacts":"Access to professors, libraries, and other facilities","skills":["English","Library Use","and three fields of study."],"special":"+1 EDU","resolvedSkills":[{"name":"Language (Own)","custom":false},{"name":"Library Use","custom":false}]},{"name":"Stunt Man","income":"Upper Lower class","contacts":"The film industry, various explosive and pyrotechnic firms, free lance investors","skills":["Climb","Disguise","Dodge","Drive Automobile","Electrical Repair","First Aid","Fist/Punch","Grapple","Head Butt","Jump","Kick","Mechanical Repair","Pilot Aircraft","Pilot Boat","Ride","Swim","Throw"],"special":"+1 CON and 1 DEX. Subtract 1d3 points from any damage caused by an accidental fall.","resolvedSkills":[{"name":"Climb","custom":false},{"name":"Disguise","custom":false},{"name":"Dodge","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"First Aid","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Jump","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Pilot","custom":false},{"name":"Ride","custom":false},{"name":"Swim","custom":false},{"name":"Throw","custom":false}]},{"name":"Surveyor","income":"Upper Lower to Middle class","contacts":"State and local records offices","skills":["Accounting","Bargain","Cartography","Library Use","Natural History","Navigate","Photography","Spot Hidden"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Navigate","custom":false},{"name":"Library Use","custom":false},{"name":"Natural World","custom":false},{"name":"Art / Craft","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Swimmer/Diver","income":"Pauper","contacts":"Amateur athletic world, sports writers","skills":["Other Language","Swim","employment skills"],"special":"+1 CON and +1 swim movement rate. Impervious to drowning, can tread water for hours.","resolvedSkills":[{"name":"Language (Other)","custom":false},{"name":"Swim","custom":false}]},{"name":"Talent Agent","income":"Commission, Lower class and higher","contacts":"Publishing industry, film industry, others","skills":["Accounting","Bargain","Fast Talk","Law","Persuade","Psychology"],"special":"Impervious to most Fast Talk","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Law","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Taxi Driver","income":"Lower to Upper Lower class","contacts":"Street scene, possibly a notable customer now and then.","skills":["Accounting","Bargain","Drive Auto","Electrical Repair","Fast Talk","Mechanical Repair","Navigate","Persuade","Psychology"],"special":"-2 EDU. Access to a taxi cab.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Drive Auto","custom":false},{"name":"Elec. Repair","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Navigate","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Telephone Operator","income":"Upper Lower to Lower Middle class","contacts":"Other office workers. Operators can listen in on some phone conversations.","skills":["English","Fast Talk","Listen","Persuade","Psychology"],"special":"","resolvedSkills":[{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Listen","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Tennis Pro","income":"Lower Middle to Upper Middle class","contacts":"Other tennis pros, sports writers, wealthy and/or influential club members","skills":["Bargain","Club (tennis racket)","Dodge","Jump","Persuade","Psychology","Spot Hidden","Reputation"],"special":"+1 CON, +1 DEX, -2 EDU. Up to +2 APP depending on build.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Dodge","custom":false},{"name":"Jump","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false},{"name":"Spot Hidden","custom":false}]},{"name":"Tribal Member","income":"Pauper to Lower class","contacts":"Other tribal members of varied professions.","skills":["Bargain","Listen","Natural History","Occult","Other Language","Spot Hidden","Swim","Throw"],"special":"May have reduced sanity loss for seeing unearthly/alien sights.","resolvedSkills":[{"name":"Fast Talk","custom":false},{"name":"Listen","custom":false},{"name":"Natural World","custom":false},{"name":"Occult","custom":false},{"name":"Language (Other)","custom":false},{"name":"Spot Hidden","custom":false},{"name":"Swim","custom":false},{"name":"Throw","custom":false}]},{"name":"Undertaker","income":"Lower Middle to Upper Middle class","contacts":"Few","skills":["Accounting","Bargain","Biology","Persuade","Psychology","Reputation"],"special":"Reduced sanity loss against corpses, blood, accident victims, etc.","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Science","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Uniformed Police Officer","income":"Lower Middle to Middle class","contacts":"Law enforcement, local shopkeeps, street scene, possibly organized crime","skills":["Club","Drive Automobile","Firearms","Fist/Punch","Grapple","Kick","Law","Persuade","Track"],"special":"+1 STR, +1 SIZ. +50 to any one weapon or melee skill. Immune to sanity losses caused by death/injury.","resolvedSkills":[{"name":"Fighting (Brawl)","custom":false},{"name":"Drive Auto","custom":false},{"name":"Firearms (Handgun)","custom":false},{"name":"Law","custom":false},{"name":"Persuade","custom":false},{"name":"Track","custom":false}]},{"name":"Union Activist","income":"Usually out of work","contacts":"Other labour leaders and activists, possibly socialists, communists, and subversives, possibly organized crime","skills":["Accounting","Bargain","Club","Conceal","English","Fast Talk","Fist/Punch","Grapple","Head Butt","Kick","Law","Operate Heavy Machinery","Persuade","Psychology"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Fast Talk","custom":false},{"name":"Fighting (Brawl)","custom":false},{"name":"Stealth","custom":false},{"name":"Language (Own)","custom":false},{"name":"Law","custom":false},{"name":"Mech. Repair","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Writer","income":"Writing ad copy brings a Lower Middle class income. The return for writing other material varies widely.","contacts":"Libraries, other writers, the publishing, advertising, and/or film industries","skills":["Art","English","Fast Talk","Library Use","Other Language","Persuade","Psychology"],"special":"Special skill of Literature History begins at 1d20 + 20 points.","resolvedSkills":[{"name":"Art / Craft","custom":false},{"name":"Language (Own)","custom":false},{"name":"Fast Talk","custom":false},{"name":"Library Use","custom":false},{"name":"Language (Other)","custom":false},{"name":"Persuade","custom":false},{"name":"Psychology","custom":false}]},{"name":"Zookeeper","income":"Lower Middle to Middle class","contacts":"Local university zoology department","skills":["Accounting","Biology","First Aid","Natural History","Medicine (veterinary)","Pharmacy"],"special":"","resolvedSkills":[{"name":"Accounting","custom":false},{"name":"Science","custom":false},{"name":"First Aid","custom":false},{"name":"Natural World","custom":false},{"name":"Medicine","custom":false},{"name":"Pharmacy","custom":true}]}]</script>
-<script>
-const OCCUPATIONS = JSON.parse(document.getElementById('occ-data').textContent);
+<div class="print-sheet" id="printSheet"></div>
 
-/* ---------------- SKILL DEFINITIONS ---------------- */
-/* base value: number, or 'DEX_HALF' for Dodge, or 'EDU' for Language(Own) */
-const BASE_SKILLS = [
- ['Accounting',5],['Anthropology',1],['Appraise',5],['Archaeology',1],
- ['Art / Craft',5],['Charm',15],['Climb',20],['Credit Rating',0],
- ['Cthulhu Mythos',0],['Disguise',5],['Dodge','DEX_HALF'],['Drive Auto',20],
- ['Elec. Repair',10],['Fast Talk',5],['Fighting (Brawl)',25],
- ['Firearms (Handgun)',20],['Firearms (Rifle/Shotgun)',25],['First Aid',30],
- ['History',5],['Intimidate',15],['Jump',20],['Language (Other)',1],
- ['Language (Own)','EDU'],['Law',5],['Library Use',20],['Listen',20],
- ['Locksmith',1],['Mech. Repair',10],['Medicine',1],['Natural World',10],
- ['Navigate',10],['Occult',5],['Persuade',10],['Pilot',1],
- ['Psychoanalysis',1],['Psychology',10],['Ride',5],['Science',1],
- ['Sleight of Hand',10],['Spot Hidden',25],['Stealth',20],['Survival',10],
- ['Swim',20],['Throw',20],['Track',10]
+<script>
+/* ============================ DATA ============================ */
+const CHAR_KEYS = ["STR","CON","SIZ","DEX","APP","INT","POW","EDU"];
+const CHAR_LABELS = {STR:"Strength",CON:"Constitution",SIZ:"Size",DEX:"Dexterity",APP:"Appearance",INT:"Intelligence",POW:"Power",EDU:"Education"};
+// which formula each characteristic normally uses when rolled the standard way
+const CHAR_ROLL_TYPE = {STR:"3d6x5",CON:"3d6x5",DEX:"3d6x5",APP:"3d6x5",POW:"3d6x5",SIZ:"2d6+6x5",INT:"2d6+6x5",EDU:"2d6+6x5"};
+const QUICKFIRE_POOL = [40,50,50,50,60,60,70,80];
+
+const SKILLS = [
+  ["Accounting",5],["Anthropology",1],["Appraise",5],["Archaeology",1],["Art/Craft",5],
+  ["Charm",15],["Climb",20],["Credit Rating",0],["Cthulhu Mythos",0],["Disguise",5],
+  ["Diving",1],["Dodge","half_dex"],["Drive Auto",20],["Elec. Repair",10],["Fast Talk",5],
+  ["Fighting (Brawl)",25],["Firearms (Handgun)",20],["Firearms (Rifle/Shotgun)",25],["First Aid",30],
+  ["History",5],["Hypnosis",1],["Intimidate",15],["Jump",20],["Language (Other)",1],
+  ["Language (Own)","edu"],["Law",5],["Library Use",20],["Listen",20],["Locksmith",1],
+  ["Mech. Repair",10],["Medicine",1],["Natural World",10],["Navigate",10],["Occult",5],
+  ["Operate Heavy Machinery",1],["Persuade",10],["Pilot",1],["Psychoanalysis",1],["Psychology",10],
+  ["Read Lips",1],["Ride",5],["Science",1],["Sleight of Hand",10],["Spot Hidden",25],
+  ["Stealth",20],["Survival",10],["Swim",20],["Throw",20],["Track",10]
+];
+const NO_IMPROVEMENT = ["Cthulhu Mythos","Credit Rating"];
+
+const OCCUPATIONS = [
+  {name:"Antiquarian", formula:"EDU×2 + APP×2", cr:"30–70"},
+  {name:"Author", formula:"EDU×4", cr:"9–30"},
+  {name:"Criminal", formula:"EDU×2 + DEX×2", cr:"5–65"},
+  {name:"Dilettante", formula:"EDU×2 + APP×2", cr:"50–99"},
+  {name:"Doctor of Medicine", formula:"EDU×4", cr:"30–80"},
+  {name:"Engineer", formula:"EDU×2 + DEX×2", cr:"30–70"},
+  {name:"Journalist / Reporter", formula:"EDU×2 + APP×2", cr:"9–30"},
+  {name:"Lawyer", formula:"EDU×4", cr:"30–80"},
+  {name:"Librarian", formula:"EDU×4", cr:"9–35"},
+  {name:"Military Officer", formula:"EDU×2 + STR×2", cr:"20–40"},
+  {name:"Nurse", formula:"EDU×2 + POW×2", cr:"9–30"},
+  {name:"Parapsychologist", formula:"EDU×4", cr:"9–30"},
+  {name:"Police Detective", formula:"EDU×2 + DEX×2", cr:"20–45"},
+  {name:"Private Investigator", formula:"EDU×2 + DEX×2", cr:"9–30"},
+  {name:"Professor", formula:"EDU×4", cr:"20–70"},
+  {name:"Soldier", formula:"EDU×2 + CON×2", cr:"9–30"},
+  {name:"Student", formula:"EDU×2 + INT×2", cr:"9–20"},
+  {name:"Waiter / Shopkeep", formula:"EDU×2 + APP×2", cr:"9–20"},
+  {name:"Custom", formula:"custom", cr:"1-100"}
 ];
 
-/* reference descriptions for the skills-picker UI, quoted from the rules (paraphrased where noted) */
-const SKILL_DESCRIPTIONS = {
- 'Cthulhu Mythos':"Reflects the mind's tuning to the inhuman Mythos, gained only through encounters with it, never bought with starting points — exposure erodes sanity rather than building understanding.",
- 'Disguise':"Used whenever you wish to appear to be someone other than whom you are.",
- 'Dodge':"Instinctively evade blows, thrown missiles, and so forth — up to once per incoming attack. Impossible to use against something that can't be seen coming, like a fired bullet. Starting value is half Regular DEX.",
- 'Drive Auto':"Drive a car or light truck, make ordinary maneuvers, and cope with ordinary vehicle problems — including losing a pursuer or tailing someone.",
- 'Elec. Repair':"Repair or reconfigure electrical equipment, such as auto ignitions, electric motors, fuse boxes, and burglar alarms.",
- 'Fast Talk':"Verbal trickery, deception, and misdirection — bluffing past a bouncer, getting an unread form signed, distracting a policeman. Opposed by Fast Talk or Psychology.",
- 'Fighting (Brawl)':"Skill in melee combat. Specializations can also be bought in Sword, Axe, Spear, or Whip; Brawl covers fists, clubs, knives, and martial arts.",
- 'Firearms (Handgun)':"Covers firearms (as well as bows and crossbows); separate specializations exist for Handgun, Rifle/Shotgun, Bow, or Crossbow.",
- 'Firearms (Rifle/Shotgun)':"Covers firearms (as well as bows and crossbows); separate specializations exist for Handgun, Rifle/Shotgun, Bow, or Crossbow.",
- 'First Aid':"Emergency care for injury (not disease — see Medicine). Must be given within an hour to grant 1 hit point and rouse the unconscious.",
- 'History':"Recall a historical detail or event, or the significance of a country, city, region, or person.",
- 'Intimidate':"Threats — physical or psychological — used to compel someone to act or reveal information. Opposed by Intimidate or Psychology.",
- 'Jump':"Can halve falling damage. A jump covers roughly the investigator's own height, doubled with a running start.",
- 'Language (Other)':"Chance to understand, speak, read, and write a specific language other than your own; each language is bought separately.",
- 'Language (Own)':"Your investigator's mother tongue. Starting value equals Regular EDU.",
- 'Law':"Knowledge of pertinent law, precedent, legal maneuvers, or court procedure — useful with police, lawyers, and courts.",
- 'Library Use':"Find a piece of information — a book, a newspaper, a reference — assuming it exists to be found. Represents several hours of continuous search.",
- 'Listen':"Interpret and understand sound: overheard conversation, muttering behind a door, whispers across a cafe.",
- 'Locksmith':"Open car doors, hot-wire autos, pick ordinary locks and alarms, or make keys.",
- 'Mech. Repair':"Repair or build machinery — basic carpentry and plumbing, pulley systems, steam pumps. Can open simple household locks (complex ones need Locksmith).",
- 'Medicine':"Diagnose and treat accidents, injuries, diseases, and poisonings. Takes at least an hour; a successful roll restores 1D3 hit points. A dying character needs First Aid first to stabilize.",
- 'Natural World':"Traditional, unscientific knowledge of plants, animals, habits and habitats, tracks, and calls — the expertise of farmers, fishermen, and hobbyists.",
- 'Navigate':"Find the correct path to a destination in a strange city or the wilderness; read maps and judge distance and terrain.",
- 'Occult':"Recognize occult paraphernalia, words, concepts, and folk traditions; identify grimoires and occult codes; recall secret mystical knowledge.",
- 'Persuade':"Convince someone through reasoned argument and discussion, regardless of the argument's truth — takes at least half an hour. For a quick con, use Fast Talk instead. Opposed by Persuade or Psychology.",
- 'Pilot':"Safely operate an aircraft, boat, dirigible, or similar vehicle; each type is a separate specialization bought with skill points.",
- 'Psychoanalysis':"Emotional therapy that can restore Sanity over time — roughly once a month, a success grants the patient 1D3 Sanity, a fumble costs 1D6 and ends treatment. Can also help someone briefly master a phobia or mania, or see a delusion for what it is.",
- 'Psychology':"A read on another person's motives and character, and whether they're lying.",
- 'Ride':"Basic care and handling of a saddle animal — at a gallop, on rough terrain, or if it rears or stumbles.",
- 'Science':"Formal (or self-taught) command of a scientific specialty — Astronomy, Biology, Chemistry, Geology, Pharmacy, Physics, and so on — each bought separately.",
- 'Sleight of Hand':"Visually conceal or palm an object, or otherwise manipulate things with fine dexterity.",
- 'Spot Hidden':"Notice a secret door, a hidden intruder, an inconspicuous clue, a repainted car, or a bulging pocket. Opposed by a hider's Stealth.",
- 'Stealth':"Move quietly and avoid detection without alerting anyone nearby.",
- 'Survival':"Knowledge needed to endure extreme environments — hunting, shelter, hazard avoidance — bought per environment: Wilderness, Arctic, Desert, Sea, etc.",
- 'Swim':"Float and move through water. Only rolled in moments of real crisis or danger; a failed pushed roll risks lost hit points or being swept away.",
- 'Throw':"Hit a target with a thrown object, up to roughly STR ÷ 5 in yards for something palm-sized. A failed roll lands the object at a random distance.",
- 'Track':"Follow a person, vehicle, or animal over ground and through vegetation; time elapsed, rain, and terrain affect difficulty."
-};
-
-/* map occupation-sheet skill words -> canonical BASE_SKILLS names (best-fit) */
-const SKILL_ALIAS = {
- 'accounting':'Accounting','anthropology':'Anthropology','appraise':'Appraise',
- 'archaeology':'Archaeology','art':'Art / Craft','art(s)':'Art / Craft',
- 'craft':'Art / Craft','craft(s)':'Art / Craft','photography':'Art / Craft',
- 'bargain':'Fast Talk','charm':'Charm','climb':'Climb',
- 'credit rating':'Credit Rating','reputation':'Credit Rating',
- 'disguise':'Disguise','dodge':'Dodge','drive auto':'Drive Auto',
- 'drive automobile':'Drive Auto','drive auto/bus':'Drive Auto',
- 'drive auto/tractor':'Drive Auto','drive auto/truck':'Drive Auto',
- 'drive tank':'Drive Auto','electrical repair':'Elec. Repair',
- 'electronics':'Elec. Repair','fast talk':'Fast Talk',
- 'fist/punch':'Fighting (Brawl)','fist/punch':'Fighting (Brawl)',
- 'club':'Fighting (Brawl)','block':'Fighting (Brawl)','grapple':'Fighting (Brawl)',
- 'head butt':'Fighting (Brawl)','kick':'Fighting (Brawl)','knife':'Fighting (Brawl)',
- 'axe':'Fighting (Brawl)','bayonet':'Fighting (Brawl)','garrote':'Fighting (Brawl)',
- 'straight razor':'Fighting (Brawl)','shovel':'Fighting (Brawl)',
- "club (golf club)":'Fighting (Brawl)',"club (tennis racket)":'Fighting (Brawl)',
- "club (baseball bat)":'Fighting (Brawl)',
- 'handgun':'Firearms (Handgun)','firearms':'Firearms (Handgun)',
- 'rifle':'Firearms (Rifle/Shotgun)','artillery':'Firearms (Rifle/Shotgun)',
- 'first aid':'First Aid','history':'History','intimidate':'Intimidate',
- 'jump':'Jump','other language':'Language (Other)','latin':'Language (Other)',
- 'hebrew':'Language (Other)','english':'Language (Own)','law':'Law',
- 'library use':'Library Use','listen':'Listen','locksmith':'Locksmith',
- 'mechanical repair':'Mech. Repair','medicine':'Medicine',
- 'medicine (veterinary)':'Medicine','natural history':'Natural World',
- 'natural history (marine)':'Natural World','natural history (marine)':'Natural World',
- 'natural history (marine)':'Natural World','geology':'Science',
- 'chemistry':'Science','biology':'Science','physics':'Science',
- 'astronomy':'Science','meteorology':'Science','forensic surgery':'Medicine',
- 'navigate':'Navigate','occult':'Occult','persuade':'Persuade',
- 'pilot':'Pilot','pilot boat':'Pilot','pilot aircraft':'Pilot',
- 'pilot aircraft/boat':'Pilot','pilot helicopter':'Pilot',
- 'psychoanalysis':'Psychoanalysis','psychology':'Psychology','ride':'Ride',
- 'sleight of hand':'Sleight of Hand','spot hidden':'Spot Hidden',
- 'hide':'Stealth','sneak':'Stealth','conceal':'Stealth',
- 'stealth':'Stealth','swim':'Swim','swim.':'Swim','throw':'Throw',
- 'track':'Track','operate heavy machinery':'Mech. Repair',
- 'cartography':'Navigate','roping':'Climb','diving':'Swim',
- 'counterfeit/forge':'Art / Craft'
-};
-
-function normalizeSkillToken(tok){
-  return tok.toLowerCase().replace(/\s+/g,' ').trim().replace(/\.$/,'');
+/* ============================ STATE ============================ */
+let state = null;
+function freshState(){
+  return {
+    name:"",
+    method:"quickfire",
+    chars:{STR:null,CON:null,SIZ:null,DEX:null,APP:null,INT:null,POW:null,EDU:null},
+    luck:null,
+    leftoutChar:null,
+    poolAssignment:{}, // char -> value from pool
+    age: 25,
+    occupation: OCCUPATIONS[0].name,
+    occupationSkills: ["Credit Rating"],
+    customFormula:{a:"STR", b:"STR"},
+    skillPoints:{occupation:0, personal:0},
+    skills: Object.fromEntries(SKILLS.map(s=>[s[0], typeof s[1]==="number"? s[1]:0])),
+    skillSpentOcc: Object.fromEntries(SKILLS.map(s=>[s[0],0])),
+    skillSpentPers: Object.fromEntries(SKILLS.map(s=>[s[0],0])),
+    skillImprovement: Object.fromEntries(SKILLS.map(s=>[s[0],0])),
+    background:{ birthplace:"", residence:"", pronoun:"", story:"", desc:"", ideology:"", people:"", locations:"", possessions:"", traits:"", injuries:"", phobias:"", arcaneTomes:"", encounters:"" },
+    status:{ tempInsanity:false, indefiniteInsanity:false, majorWound:false, unconscious:false, dying:false },
+    weapons:[ {name:"Brawl", skill:"Fighting (Brawl)", damage:"1D3 + DB", attacks:"1", range:"—", ammo:"—", malf:"—"} ],
+    fellowInvestigators: [0,1,2,3,4,5].map(()=>({name:"", player:""})),
+    equipment:{ creditRating:10, cash:"", assets:"", gear:"" },
+    sanityMythos: { mythos:0 },
+    improvementLog: [],
+    usedThisSession: {}
+  };
 }
-function resolveOccSkill(raw){
-  const key = normalizeSkillToken(raw);
-  if(SKILL_ALIAS[key]) return {name:SKILL_ALIAS[key], custom:false};
-  // strip trailing parenthetical specialisations, try base word
-  const stripped = key.replace(/\(.*?\)/g,'').trim();
-  if(SKILL_ALIAS[stripped]) return {name:SKILL_ALIAS[stripped], custom:false};
-  // filter out obvious non-skill filler phrases
-  if(/^(plus|possibly|up to|and |employment|three|two|four)/.test(key)) return null;
-  return {name: raw.trim(), custom:true};
+let memoryFallback = {};
+let storageBlocked = false;
+function safeGetItem(key){
+  try{ return localStorage.getItem(key); }
+  catch(e){ storageBlocked = true; return memoryFallback[key] || null; }
+}
+function safeSetItem(key, val){
+  try{ localStorage.setItem(key, val); }
+  catch(e){ storageBlocked = true; memoryFallback[key] = val; }
+}
+function loadState(){
+  const raw = safeGetItem("coc_investigator_v1");
+  let loaded = null;
+  if(raw){ try{ loaded = JSON.parse(raw); } catch(e){ loaded = null; } }
+  const fresh = freshState();
+  // merge so older saved files (before new fields existed) don't break the app
+  state = loaded ? Object.assign({}, fresh, loaded, {
+    chars: Object.assign({}, fresh.chars, loaded.chars||{}),
+    skills: Object.assign({}, fresh.skills, loaded.skills||{}),
+    skillSpentOcc: Object.assign({}, fresh.skillSpentOcc, loaded.skillSpentOcc||{}),
+    skillSpentPers: Object.assign({}, fresh.skillSpentPers, loaded.skillSpentPers||{}),
+    skillImprovement: Object.assign({}, fresh.skillImprovement, loaded.skillImprovement||{}),
+    occupationSkills: loaded.occupationSkills || fresh.occupationSkills,
+    background: Object.assign({}, fresh.background, loaded.background||{}),
+    equipment: Object.assign({}, fresh.equipment, loaded.equipment||{}),
+    customFormula: Object.assign({}, fresh.customFormula, loaded.customFormula||{}),
+    status: Object.assign({}, fresh.status, loaded.status||{}),
+    weapons: (loaded.weapons && loaded.weapons.length) ? loaded.weapons : fresh.weapons,
+    fellowInvestigators: (loaded.fellowInvestigators && loaded.fellowInvestigators.length===6) ? loaded.fellowInvestigators : fresh.fellowInvestigators,
+  }) : fresh;
+}
+function saveState(){
+  safeSetItem("coc_investigator_v1", JSON.stringify(state));
+}
+loadState();
+
+/* ============================ DICE ============================ */
+function rollDie(sides){ return Math.floor(Math.random()*sides)+1; }
+function rollND(n,sides){ let t=0; for(let i=0;i<n;i++) t+=rollDie(sides); return t; }
+function rollChar(type){
+  if(type==="3d6x5") return rollND(3,6)*5;
+  if(type==="2d6+6x5") return (rollND(2,6)+6)*5;
+  return 0;
 }
 
-/* ---------------- STATE ---------------- */
-const CHAR_KEYS = ['STR','CON','SIZ','DEX','APP','INT','POW','EDU'];
-const CHAR_FULL = {STR:'Strength',CON:'Constitution',SIZ:'Size',DEX:'Dexterity',
-  APP:'Appearance',INT:'Intelligence',POW:'Power',EDU:'Education'};
-const POOL_VALUES = [40,50,50,50,60,60,70,80];
-const OCC_VALUE_POOL = [70,60,60,50,50,50,40,40,40];
-
-let state = {
-  step:1,
-  assignment:{}, // charKey -> poolIndex (characteristics)
-  occupation:null,
-  occChosen:[], // exactly 8 skill names (not incl. Credit Rating)
-  occValueAssignment:{}, // skillName -> OCC_VALUE_POOL index (9 slots: 8 chosen + Credit Rating)
-  interestChosen:[], // exactly 4 skill names, each +20 over base
-  luck:null,
-  identity:{name:'',birthplace:'',pronoun:'',residence:'',age:''},
-  infoExpanded:new Set() // skill names currently showing their reference description
-};
-
-function descFor(name){ return SKILL_DESCRIPTIONS[name] || ''; }
-function toggleInfo(name){
-  if(state.infoExpanded.has(name)) state.infoExpanded.delete(name);
-  else state.infoExpanded.add(name);
+/* ============================ DERIVED CALC ============================ */
+function halfFifth(v){ return {half: Math.floor(v/2), fifth: Math.floor(v/5)}; }
+function getChar(k){ return state.chars[k] || 0; }
+function calcDB(sum){
+  if(sum<=64) return {db:"-2", build:-2};
+  if(sum<=84) return {db:"-1", build:-1};
+  if(sum<=124) return {db:"0", build:0};
+  if(sum<=164) return {db:"+1D4", build:1};
+  if(sum<=204) return {db:"+1D6", build:2};
+  if(sum<=284) return {db:"+2D6", build:3};
+  if(sum<=364) return {db:"+3D6", build:4};
+  if(sum<=444) return {db:"+4D6", build:5};
+  const extra = Math.ceil((sum-444)/80);
+  return {db:"+"+(4+extra)+"D6", build:5+extra};
 }
-
-function poolIndexUsedElsewhere(idx, exceptKey){
-  return Object.entries(state.assignment).some(([k,v])=>v===idx && k!==exceptKey);
-}
-function charValue(key){
-  const idx = state.assignment[key];
-  return (idx===undefined) ? null : POOL_VALUES[idx];
-}
-function allAssigned(){
-  return CHAR_KEYS.every(k=>state.assignment[k]!==undefined);
-}
-function half(v){return Math.floor(v/2);}
-function fifth(v){return Math.floor(v/5);}
-
-function computeDerived(){
-  const STR=charValue('STR'), CON=charValue('CON'), SIZ=charValue('SIZ'),
-        DEX=charValue('DEX'), POW=charValue('POW'), EDU=charValue('EDU');
-  const hp = Math.floor((CON+SIZ)/10);
-  const mp = Math.floor(POW/5);
-  const san = POW;
+function calcMove(str,dex,siz,age){
   let mov;
-  if(DEX<SIZ && STR<SIZ) mov=7;
-  else if(STR>=SIZ && DEX>=SIZ) mov=9;
-  else if(STR===SIZ && DEX===SIZ) mov=8;
+  const strOk = str>=siz, dexOk = dex>=siz;
+  if(!strOk && !dexOk) mov=7;
+  else if(strOk && dexOk) mov=9;
   else mov=8;
-  const sum = STR+SIZ;
-  let db='0', build=0;
-  if(sum<=64){db='-2';build=-2;}
-  else if(sum<=84){db='-1';build=-1;}
-  else if(sum<=124){db='0';build=0;}
-  else if(sum<=164){db='+1D4';build=1;}
-  else if(sum<=204){db='+1D6';build=2;}
-  else if(sum<=284){db='+2D6';build=3;}
-  else if(sum<=364){db='+3D6';build=4;}
-  else {db='+4D6';build=5;}
-  return {hp,mp,san,mov,db,build};
+  if(age>=80) mov-=5;
+  else if(age>=70) mov-=4;
+  else if(age>=60) mov-=3;
+  else if(age>=50) mov-=2;
+  else if(age>=40) mov-=1;
+  return Math.max(mov,1);
+}
+function calcDerived(){
+  const c = state.chars;
+  const hp = Math.floor(((c.CON||0)+(c.SIZ||0))/10);
+  const mp = Math.floor((c.POW||0)/5);
+  const sanMax = 99 - (state.skills["Cthulhu Mythos"]||0);
+  const san = state.sanStart!=null ? state.sanStart : (c.POW||0);
+  const dbBuild = calcDB((c.STR||0)+(c.SIZ||0));
+  const mov = calcMove(c.STR||0, c.DEX||0, c.SIZ||0, state.age);
+  return {hp, mp, sanMax, san, db:dbBuild.db, build:dbBuild.build, mov};
 }
 
-function baseValFor(name){
-  const def = BASE_SKILLS.find(s=>s[0]===name);
-  if(def){
-    if(def[1]==='DEX_HALF') return half(charValue('DEX'));
-    if(def[1]==='EDU') return charValue('EDU');
-    return def[1];
-  }
-  return 0; // custom occupation-only skill not on the standard sheet
-}
-
-/* the 9 slots that receive the fixed 70/60/60/50/50/50/40/40/40 values */
-function occSlotSkills(){
-  return state.occChosen.concat(['Credit Rating']);
-}
-function occSlotsComplete(){
-  if(state.occChosen.length!==8) return false;
-  const slots = occSlotSkills();
-  return slots.every(n=>state.occValueAssignment[n]!==undefined)
-      && Object.keys(state.occValueAssignment).length===9;
-}
-function occValuePoolIndexUsedElsewhere(idx, exceptName){
-  return Object.entries(state.occValueAssignment).some(([k,v])=>v===idx && k!==exceptName);
-}
-function finalSkillValue(name){
-  if(state.occValueAssignment[name]!==undefined){
-    return OCC_VALUE_POOL[state.occValueAssignment[name]];
-  }
-  if(state.interestChosen.includes(name)){
-    return baseValFor(name)+20;
-  }
-  return baseValFor(name);
-}
-
-/* candidate skill names a person could pick as one of their 8 occupation skills:
-   every sheet skill (minus Credit Rating & Cthulhu Mythos, those are handled separately)
-   plus any occupation-specific custom skill (e.g. "Straight Razor") */
-function candidateSkillNames(){
-  let names = BASE_SKILLS.map(s=>s[0]).filter(n=>n!=='Credit Rating' && n!=='Cthulhu Mythos');
-  if(state.occupation){
-    (state.occupation.resolvedSkills||[]).forEach(r=>{
-      if(r.custom && !names.includes(r.name)) names.push(r.name);
-    });
-  }
-  return names;
-}
-/* the occupation's suggested skills, precomputed and stored on each occupation record */
-function occSuggestedNames(){
-  if(!state.occupation) return new Set();
-  return new Set((state.occupation.resolvedSkills||[]).map(r=>r.name));
-}
-
-/* ---------------- RENDER ---------------- */
-const tabsEl = document.getElementById('tabs');
-const hostEl = document.getElementById('panelHost');
-
-const STEP_LABELS = ['Characteristics','Occupation','Occ. Skills','Interests','Dossier'];
+/* ============================ TABS ============================ */
+const TABS = [
+  {id:"chars", label:"Characteristics"},
+  {id:"derived", label:"Derived Stats"},
+  {id:"occupation", label:"Occupation"},
+  {id:"skills", label:"Skills"},
+  {id:"background", label:"Background"},
+  {id:"equipment", label:"Equipment"},
+  {id:"sheet", label:"Case File Sheet"},
+  {id:"improve", label:"Field Advancement"},
+];
+let activeTab = "chars";
 
 function renderTabs(){
-  tabsEl.innerHTML='';
-  STEP_LABELS.forEach((label,i)=>{
-    const n=i+1;
-    const div=document.createElement('div');
-    let cls='tab';
-    if(n===state.step) cls+=' active';
-    const unlocked = n===1
-      || (n===2 && allAssigned())
-      || (n===3 && state.occupation)
-      || (n===4 && occSlotsComplete())
-      || (n===5 && occSlotsComplete() && state.interestChosen.length===4);
-    if(!unlocked) cls+=' disabled';
-    div.className=cls;
-    div.innerHTML = `<span class="num">${String(n).padStart(2,'0')}</span>${label}`;
-    if(unlocked){
-      div.onclick=()=>{state.step=n; render();};
+  const el = document.getElementById("tabList");
+  el.innerHTML = TABS.map((t,i)=>`<button class="tab-btn ${activeTab===t.id?'active':''}" data-tab="${t.id}"><span class="tab-num">${String(i+1).padStart(2,'0')}</span>${t.label}</button>`).join("");
+  el.querySelectorAll(".tab-btn").forEach(b=>{
+    b.addEventListener("click", ()=>{ activeTab=b.dataset.tab; renderTabs(); renderContent(); });
+  });
+}
+
+function renderContent(){
+  const el = document.getElementById("sheetContent");
+  if(activeTab==="chars") el.innerHTML = charsTemplate();
+  if(activeTab==="derived") el.innerHTML = derivedTemplate();
+  if(activeTab==="occupation") el.innerHTML = occupationTemplate();
+  if(activeTab==="skills") el.innerHTML = skillsTemplate();
+  if(activeTab==="background") el.innerHTML = backgroundTemplate();
+  if(activeTab==="equipment") el.innerHTML = equipmentTemplate();
+  if(activeTab==="sheet") el.innerHTML = sheetTemplate();
+  if(activeTab==="improve") el.innerHTML = improveTemplate();
+  attachHandlers();
+}
+
+/* ============================ CHARACTERISTICS TAB ============================ */
+function poolCounts(){
+  const counts = {}; QUICKFIRE_POOL.forEach(v=>counts[v]=(counts[v]||0)+1); return counts;
+}
+function poolRemaining(excludeChar){
+  const counts = poolCounts();
+  Object.entries(state.poolAssignment).forEach(([k,v])=>{
+    if(k===excludeChar) return;
+    counts[v] = (counts[v]||0) - 1;
+  });
+  return counts;
+}
+function charsTemplate(){
+  const remainAll = poolRemaining(null);
+  const poolHtml = Object.entries(poolCounts()).map(([v,total])=>{
+    const left = remainAll[v];
+    return `<span class="pool-chip ${left<=0?'used':''}">${v} <span class="small">(${Math.max(left,0)}/${total} left)</span></span>`;
+  }).join("");
+
+  const rows = CHAR_KEYS.map(k=>{
+    const isLeftout = state.leftoutChar===k;
+    const val = state.chars[k];
+    let control = "";
+    if(state.method==="quickfire"){
+      if(isLeftout){
+        control = `<button data-action="roll-leftout" data-char="${k}">Roll Normally (${CHAR_ROLL_TYPE[k]})</button>`;
+      } else {
+        const currentVal = state.poolAssignment[k] || "";
+        const remain = poolRemaining(k);
+        const opts = Object.entries(remain).filter(([v,left])=> left>0 || String(v)===String(currentVal));
+        control = `<select data-action="assign-pool" data-char="${k}">
+          <option value="">— choose —</option>
+          ${opts.map(([v])=>`<option value="${v}" ${String(currentVal)===String(v)?"selected":""}>${v}</option>`).join("")}
+        </select>`;
+      }
+    } else if(state.method==="standard"){
+      control = `<button data-action="roll-standard" data-char="${k}">Roll (${CHAR_ROLL_TYPE[k]})</button>`;
+    } else if(state.method==="pointbuy"){
+      control = `<input type="number" min="15" max="90" data-action="manual-set" data-char="${k}" value="${val||''}">`;
     }
-    tabsEl.appendChild(div);
+    return `<div class="char-row">
+      <div class="char-name">${k}</div>
+      <div>${control}</div>
+      <div class="char-half">${CHAR_LABELS[k]}</div>
+      <div style="font-family:'Cinzel',serif;font-size:20px;text-align:right;color:var(--wax-dark);">${val||"—"}</div>
+    </div>`;
+  }).join("");
+
+  const total = CHAR_KEYS.reduce((a,k)=>a+(state.chars[k]||0),0);
+  const pointBuyTarget = 460;
+
+  return `
+  <div class="section-title">Characteristics <span class="stamp">Step 1</span></div>
+  <p class="hint">Choose a generation method. Quick-fire assigns the array 40 / 50 / 50 / 60 / 60 / 70 / 80 across seven of your eight characteristics — pick which one you're leaving out, and that one is rolled the normal way (3D6×5, or 2D6+6×5 for SIZ / INT / EDU).</p>
+
+  <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+    <button class="${state.method==='quickfire'?'':'ghost'}" data-action="set-method" data-method="quickfire">Quick-Fire Array</button>
+    <button class="${state.method==='standard'?'':'ghost'}" data-action="set-method" data-method="standard">Standard Roll</button>
+    <button class="${state.method==='pointbuy'?'':'ghost'}" data-action="set-method" data-method="pointbuy">Point-Buy (manual entry)</button>
+  </div>
+
+  ${state.method==="quickfire" ? `
+   
+
+    </select>
+    <div class="hint">Step B — assign the remaining array values (each may be used once; there are two 50s and two 60s):</div>
+    <div class="pool-values">${poolHtml}</div>
+  ` : ""}
+
+  ${state.method==="pointbuy" ? `<p class="hint">Enter values directly if you're using a point-buy pool (7th ed. guideline: ~${pointBuyTarget} points across all eight, 20–80 range before age adjustments). Running total: <strong>${total}</strong></p>` : ""}
+
+  <div>${rows}</div>
+
+  <div class="grid grid-2" style="margin-top:18px;">
+    <div class="field">
+      <label>Luck (always rolled 3D6×5, separately from the array)</label>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button data-action="roll-luck">Roll Luck</button>
+        <div style="font-family:'Cinzel',serif; font-size:20px; color:var(--wax-dark);">${state.luck||"—"}</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Age</label>
+      <input type="number" min="15" max="90" data-action="set-age" value="${state.age}">
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button class="ghost" data-action="apply-age">Apply Age Adjustments</button>
+  </div>
+  `;
+}
+/* ============================ DERIVED TAB ============================ */
+function derivedTemplate(){
+  const d = calcDerived();
+  const cards = [
+    ["Hit Points", d.hp],
+    ["Magic Points", d.mp],
+    ["Sanity (start)", d.san],
+    ["Max Sanity", d.sanMax],
+    ["Damage Bonus", d.db],
+    ["Build", d.build],
+    ["Move Rate", d.mov],
+    ["Luck", state.luck||"—"],
+  ];
+  return `
+  <div class="section-title">Derived Attributes <span class="stamp">Step 2</span></div>
+  <p class="hint">Calculated automatically from your characteristics. Starting Sanity equals your starting POW; Max Sanity falls as Cthulhu Mythos rises.</p>
+  <div class="grid grid-4">
+    ${cards.map(([l,v])=>`<div class="derived-card"><div class="val">${v}</div><div class="lbl">${l}</div></div>`).join("")}
+  </div>
+  <p class="small" style="margin-top:16px;">Damage Bonus &amp; Build are read from STR + SIZ. Move Rate compares STR/DEX against SIZ, then loses 1 per decade of age past 40 (capped at −5).</p>
+  `;
+}
+
+/* ============================ OCCUPATION TAB ============================ */
+function occupationTemplate(){
+  const occ = OCCUPATIONS.find(o=>o.name===state.occupation) || OCCUPATIONS[0];
+  const c = state.chars;
+  let occPoints = 0;
+  let formulaText = occ.formula;
+  if(occ.formula==="custom"){
+    const a = state.customFormula.a, b = state.customFormula.b;
+    occPoints = (c.EDU||0)*2 + (c[a]||0) + (c[b]||0);
+    formulaText = `EDU×2 + ${a} + ${b}`;
+  } else {
+    const m = occ.formula.match(/EDU×2 \+ (\w+)×2/);
+    if(occ.formula==="EDU×4"){ occPoints = (c.EDU||0)*4; }
+    else if(m){ occPoints = (c.EDU||0)*2 + (c[m[1]]||0)*2; }
+  }
+  const personalPoints = (c.INT||0)*2;
+
+  return `
+  <div class="section-title">Occupation <span class="stamp">Step 3</span></div>
+  <p class="hint">Pick an occupation to set your skill-point formula and typical Credit Rating range. These are common patterns — adjust the underlying characteristics if your Keeper uses a house variant.</p>
+
+  <div class="grid grid-2">
+    <div class="field">
+      <label>Occupation</label>
+      <select data-action="set-occupation">
+        ${OCCUPATIONS.map(o=>`<option value="${o.name}" ${state.occupation===o.name?"selected":""}>${o.name}</option>`).join("")}
+      </select>
+    </div>
+    <div class="field">
+      <label>Suggested Credit Rating</label>
+      <input type="text" value="${occ.cr}" disabled>
+    </div>
+  </div>
+
+  ${occ.formula==="custom" ? `
+    <div class="grid grid-2" style="margin-top:10px;">
+      <div class="field"><label>Characteristic A (×2)</label>
+        <select data-action="set-custom-a">${CHAR_KEYS.map(k=>`<option ${state.customFormula.a===k?"selected":""}>${k}</option>`).join("")}</select>
+      </div>
+      <div class="field"><label>Characteristic B (×2)</label>
+        <select data-action="set-custom-b">${CHAR_KEYS.map(k=>`<option ${state.customFormula.b===k?"selected":""}>${k}</option>`).join("")}</select>
+      </div>
+    </div>
+  ` : ""}
+
+  <div class="grid grid-2" style="margin-top:18px;">
+    <div class="derived-card"><div class="val">${formulaText}</div><div class="lbl">Occupation Formula</div></div>
+    <div class="derived-card"><div class="val">${occPoints}</div><div class="lbl">Occupation Skill Points</div></div>
+  </div>
+  <div class="grid grid-2" style="margin-top:14px;">
+    <div class="derived-card"><div class="val">INT × 2</div><div class="lbl">Personal Interest Formula</div></div>
+    <div class="derived-card"><div class="val">${personalPoints}</div><div class="lbl">Personal Interest Points</div></div>
+  </div>
+
+  <div class="footer-actions">
+    <button data-action="send-points-to-skills">Send Points to Skills Tab →</button>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:26px; border-top:1px solid var(--brass); padding-top:14px;">Occupation Skills</h3>
+  <p class="hint">Pick the skills this occupation trains — most occupations list around eight. Only these (plus Credit Rating, which is always included) can be raised with Occupation Points; Personal Interest Points can go anywhere.</p>
+  <div class="small" style="margin-bottom:10px;">Selected: <strong>${state.occupationSkills.length}</strong> (typical target: 8)</div>
+  <div class="two-col-list">
+    ${SKILLS.map(([name])=>{
+      const checked = state.occupationSkills.includes(name) ? "checked" : "";
+      const locked = name==="Credit Rating" ? "disabled" : "";
+      return `<div class="checkbox-row">
+        <input type="checkbox" data-action="toggle-occskill" data-skill="${name}" ${checked} ${locked}>
+        <span>${name}${name==="Credit Rating" ? ' <span class="small">(always included)</span>' : ""}</span>
+      </div>`;
+    }).join("")}
+  </div>
+  `;
+}
+
+/* ============================ SKILLS TAB ============================ */
+function halfDex(){ return Math.floor((state.chars.DEX||0)/2); }
+function skillBase(name, base){
+  if(base==="half_dex") return halfDex();
+  if(base==="edu") return state.chars.EDU||0;
+  return base;
+}
+function skillTotal(name, base){
+  return skillBase(name, base) + (state.skillSpentOcc[name]||0) + (state.skillSpentPers[name]||0) + (state.skillImprovement[name]||0);
+}
+function skillsTemplate(){
+  const spentOccTotal = Object.values(state.skillSpentOcc).reduce((a,b)=>a+b,0);
+  const spentPersTotal = Object.values(state.skillSpentPers).reduce((a,b)=>a+b,0);
+  const occPts = state.skillPoints.occupation;
+  const persPts = state.skillPoints.personal;
+  const remainOcc = occPts - spentOccTotal;
+  const remainPers = persPts - spentPersTotal;
+
+  const rows = SKILLS.map(([name, base])=>{
+    const baseVal = skillBase(name, base);
+    const occSpent = state.skillSpentOcc[name]||0;
+    const persSpent = state.skillSpentPers[name]||0;
+    const improved = state.skillImprovement[name]||0;
+    const total = baseVal + occSpent + persSpent + improved;
+    const isOccSkill = state.occupationSkills.includes(name);
+    const canAddOcc = isOccSkill && remainOcc>=5;
+    const canSubOcc = occSpent>=5;
+    const canAddPers = remainPers>=5;
+    const canSubPers = persSpent>=5;
+    return `<tr>
+      <td class="skill-name">${name}${isOccSkill?' <span class="small">★</span>':''}</td>
+      <td style="text-align:center;">${baseVal}</td>
+      <td style="text-align:center;">
+        <button class="ghost step-btn" data-action="occ-skill-adj" data-skill="${name}" data-dir="-1" ${canSubOcc?"":"disabled"}>−5</button>
+        <span style="display:inline-block; min-width:26px; text-align:center;">${occSpent}</span>
+        <button class="ghost step-btn" data-action="occ-skill-adj" data-skill="${name}" data-dir="1" ${canAddOcc?"":"disabled"} title="${isOccSkill?'':'Not an occupation skill'}">+5</button>
+      </td>
+      <td style="text-align:center;">
+        <button class="ghost step-btn" data-action="pers-skill-adj" data-skill="${name}" data-dir="-1" ${canSubPers?"":"disabled"}>−5</button>
+        <span style="display:inline-block; min-width:26px; text-align:center;">${persSpent}</span>
+        <button class="ghost step-btn" data-action="pers-skill-adj" data-skill="${name}" data-dir="1" ${canAddPers?"":"disabled"}>+5</button>
+      </td>
+      <td style="text-align:center;">${improved||"—"}</td>
+      <td style="text-align:center; font-weight:700; color:var(--wax-dark);">${total}</td>
+    </tr>`;
+  }).join("");
+
+  return `
+  <div class="section-title">Skills <span class="stamp">Step 4</span></div>
+  <p class="hint">Points are spent in blocks of 5, matching how Chaosium expects investigators to be built. ★ marks an occupation skill — only those (and Credit Rating) accept Occupation Points. Personal Interest Points can go into any skill. Pick occupation skills on the Occupation tab first.</p>
+
+  <div class="pool-bar">
+    <div>Occupation Pool: <span class="num">${remainOcc}</span> / ${occPts}</div>
+    <div>Personal Pool: <span class="num">${remainPers}</span> / ${persPts}</div>
+  </div>
+
+  <table>
+    <thead><tr><th>Skill</th><th>Base</th><th>Occupation Pts</th><th>Personal Pts</th><th>Improved</th><th>Total %</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  `;
+}
+
+/* ============================ BACKGROUND TAB ============================ */
+function backgroundTemplate(){
+  const b = state.background;
+  const info = [
+    ["birthplace","Birthplace"],
+    ["residence","Residence"],
+    ["pronoun","Pronoun"],
+  ];
+  const fields = [
+    ["desc","Personal Description","How they look, dress, and carry themselves."],
+    ["ideology","Ideology or Beliefs","Religion, politics, worldview, moral code."],
+    ["people","Significant People","Who matters to them, and why."],
+    ["locations","Meaningful Locations","A place tied to memory or identity."],
+    ["possessions","Treasured Possessions","An object with real sentimental weight."],
+    ["traits","Traits","Habits, quirks, and personality notes."],
+    ["injuries","Injuries &amp; Scars","Physical marks from a life lived."],
+    ["phobias","Phobias &amp; Manias","Irrational fears or fixations, if any."],
+    ["arcaneTomes","Arcane Tomes &amp; Spells","Left blank at creation for most investigators."],
+    ["encounters","Encounters with Strange Entities","Left blank at creation — filled in as the campaign unfolds."],
+  ];
+  return `
+  <div class="section-title">Background <span class="stamp">Step 5</span></div>
+  <p class="hint">The parts of the file that make this someone worth playing, not just a stat block.</p>
+
+  <div class="grid grid-3" style="margin-bottom:16px;">
+    ${info.map(([key,label])=>`
+      <div class="field">
+        <label>${label}</label>
+        <input type="text" data-action="set-bg" data-key="${key}" value="${b[key]||""}">
+      </div>
+    `).join("")}
+  </div>
+
+  <div class="field" style="margin-bottom:16px;">
+    <label>My Story</label>
+    <textarea data-action="set-bg" data-key="story" placeholder="A few lines on how this investigator got pulled into things they shouldn't know about.">${b.story||""}</textarea>
+  </div>
+
+  <div class="grid grid-2">
+    ${fields.map(([key,label,ph])=>`
+      <div class="field">
+        <label>${label}</label>
+        <textarea data-action="set-bg" data-key="${key}" placeholder="${ph}">${b[key]||""}</textarea>
+      </div>
+    `).join("")}
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:26px; border-top:1px solid var(--brass); padding-top:14px;">Fellow Investigators</h3>
+  <p class="hint">The rest of the party, for quick reference.</p>
+  <div class="grid grid-3">
+    ${state.fellowInvestigators.map((f,i)=>`
+      <div class="field" style="border:1px solid rgba(30,25,17,0.25); padding:8px;">
+        <label>Character</label>
+        <input type="text" data-action="set-fellow" data-idx="${i}" data-key="name" value="${f.name||""}">
+        <label style="margin-top:6px;">Player</label>
+        <input type="text" data-action="set-fellow" data-idx="${i}" data-key="player" value="${f.player||""}">
+      </div>
+    `).join("")}
+  </div>
+  `;
+}
+
+/* ============================ EQUIPMENT TAB ============================ */
+function spendingLevel(cr){
+  if(cr<=0) return {level:"Destitute", cash:"a few cents", assets:"$0"};
+  if(cr<10) return {level:"Poor", cash:"$"+(cr*2), assets:"$"+(cr*10)};
+  if(cr<50) return {level:"Average", cash:"$"+(cr*2), assets:"$"+(cr*50)};
+  if(cr<90) return {level:"Wealthy", cash:"$"+(cr*5), assets:"$"+(cr*500)};
+  return {level:"Rich", cash:"$"+(cr*20), assets:"$"+(cr*2000)+"+"};
+}
+function equipmentTemplate(){
+  const e = state.equipment;
+  const sl = spendingLevel(Number(e.creditRating)||0);
+  const d = calcDerived();
+  const weaponRows = state.weapons.map((w,i)=>`
+    <tr>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="name" value="${w.name}"></td>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="skill" value="${w.skill}"></td>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="damage" value="${w.damage}"></td>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="attacks" value="${w.attacks}"></td>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="range" value="${w.range}"></td>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="ammo" value="${w.ammo}"></td>
+      <td><input type="text" data-action="set-weapon" data-idx="${i}" data-key="malf" value="${w.malf}"></td>
+      <td><button class="ghost" data-action="remove-weapon" data-idx="${i}">✕</button></td>
+    </tr>
+  `).join("");
+  return `
+  <div class="section-title">Equipment &amp; Finances <span class="stamp">Step 6</span></div>
+  <p class="hint">Simplified 1920s cash guideline based on Credit Rating — treat as a starting suggestion and settle exact figures with your Keeper.</p>
+  <div class="grid grid-3">
+    <div class="field">
+      <label>Credit Rating (0–99)</label>
+      <input type="number" min="0" max="99" data-action="set-cr" value="${e.creditRating}">
+    </div>
+    <div class="derived-card"><div class="val">${sl.level}</div><div class="lbl">Standard of Living</div></div>
+    <div class="derived-card"><div class="val">${sl.cash}</div><div class="lbl">Cash on Hand</div></div>
+  </div>
+  <div class="derived-card" style="margin-top:12px; max-width:260px;"><div class="val">${sl.assets}</div><div class="lbl">Total Assets (approx.)</div></div>
+
+  <div class="grid grid-2" style="margin-top:18px;">
+    <div class="field">
+      <label>Possessions</label>
+      <textarea data-action="set-eq" data-key="gear" placeholder="Weapons, tools, kit, keepsakes...">${e.gear||""}</textarea>
+    </div>
+    <div class="field">
+      <label>Notes on Assets</label>
+      <textarea data-action="set-eq" data-key="assets" placeholder="Property, investments, a business, a car...">${e.assets||""}</textarea>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:26px; border-top:1px solid var(--brass); padding-top:14px;">Combat</h3>
+  <table>
+    <thead><tr><th>Weapon</th><th>Skill</th><th>Damage</th><th># Attacks</th><th>Range</th><th>Ammo</th><th>Malf.</th><th></th></tr></thead>
+    <tbody>${weaponRows}</tbody>
+  </table>
+  <div class="footer-actions" style="justify-content:flex-start; margin-top:8px;">
+    <button class="ghost" data-action="add-weapon">+ Add Weapon</button>
+  </div>
+  <div class="grid grid-4" style="margin-top:16px;">
+    <div class="derived-card"><div class="val">${d.mov}</div><div class="lbl">Move</div></div>
+    <div class="derived-card"><div class="val">${d.build}</div><div class="lbl">Build</div></div>
+    <div class="derived-card"><div class="val">${halfFifth(getChar("DEX")).half}</div><div class="lbl">Dodge (half DEX)</div></div>
+    <div class="derived-card"><div class="val">${d.db}</div><div class="lbl">Damage Bonus</div></div>
+  </div>
+  `;
+}
+
+/* ============================ CASE FILE SHEET TAB ============================ */
+function sheetTemplate(){
+  const d = calcDerived();
+  const c = state.chars;
+  const b = state.background;
+  const st = state.status;
+  const e = state.equipment;
+  const sl = spendingLevel(Number(e.creditRating)||0);
+
+  const charRows = CHAR_KEYS.map(k=>{
+    const v = c[k]||0; const hf = halfFifth(v);
+    return `<tr><td class="skill-name">${k}</td><td style="text-align:center;">${v||"—"}</td><td style="text-align:center;">${v?hf.half:"—"}</td><td style="text-align:center;">${v?hf.fifth:"—"}</td></tr>`;
+  }).join("");
+
+  const skillRows = SKILLS.map(([name,base])=>{
+    const total = skillTotal(name, base);
+    const hf = halfFifth(total);
+    const star = state.occupationSkills.includes(name) ? "★ " : "";
+    return `<tr><td class="skill-name">${star}${name}</td><td style="text-align:center;">${total}</td><td style="text-align:center;">${hf.half}</td><td style="text-align:center;">${hf.fifth}</td></tr>`;
+  }).join("");
+
+  const weaponRows = state.weapons.map(w=>`<tr><td>${w.name||"—"}</td><td>${w.skill||"—"}</td><td>${w.damage||"—"}</td><td>${w.attacks||"—"}</td><td>${w.range||"—"}</td><td>${w.ammo||"—"}</td><td>${w.malf||"—"}</td></tr>`).join("");
+
+  const backstoryLeft = [["Personal Description",b.desc],["Ideology & Beliefs",b.ideology],["Significant People",b.people],["Meaningful Locations",b.locations],["Treasured Possessions",b.possessions]];
+  const backstoryRight = [["Traits",b.traits],["Injuries & Scars",b.injuries],["Phobias & Manias",b.phobias],["Arcane Tomes & Spells",b.arcaneTomes],["Encounters with Strange Entities",b.encounters]];
+
+  const fellows = state.fellowInvestigators.filter(f=>f.name||f.player).map(f=>`<div class="checkbox-row">${f.name||"—"} <span class="small">(played by ${f.player||"—"})</span></div>`).join("") || `<div class="small">None listed yet.</div>`;
+
+  return `
+  <div class="section-title">Case File Sheet <span class="stamp">Summary</span></div>
+  <p class="hint">A print-ready view of the finished investigator, laid out like a standard 1920s-era sheet. Use your browser's print/save-as-PDF for a physical copy.</p>
+
+  <div class="grid grid-3" style="margin-bottom:16px;">
+    <div><strong>Name:</strong> ${state.name||"—"}</div>
+    <div><strong>Occupation:</strong> ${state.occupation}</div>
+    <div><strong>Age:</strong> ${state.age}</div>
+    <div><strong>Birthplace:</strong> ${b.birthplace||"—"}</div>
+    <div><strong>Residence:</strong> ${b.residence||"—"}</div>
+    <div><strong>Pronoun:</strong> ${b.pronoun||"—"}</div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Characteristics</h3>
+  <table style="margin-bottom:14px;">
+    <thead><tr><th>Characteristic</th><th>Regular</th><th>Half</th><th>Fifth</th></tr></thead>
+    <tbody>${charRows}</tbody>
+  </table>
+
+  <div class="grid grid-4" style="margin-bottom:8px;">
+    <div class="derived-card"><div class="val">${d.hp}</div><div class="lbl">Hit Points (max)</div></div>
+    <div class="derived-card"><div class="val">${d.mp}</div><div class="lbl">Magic Points (max)</div></div>
+    <div class="derived-card"><div class="val">${state.luck||"—"}</div><div class="lbl">Luck (starting)</div></div>
+    <div class="derived-card"><div class="val">${d.san} / ${d.sanMax}</div><div class="lbl">Sanity (start / max)</div></div>
+  </div>
+
+  <div class="two-col-list" style="margin:12px 0 18px;">
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="tempInsanity" ${st.tempInsanity?"checked":""}> Temporary Insanity</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="indefiniteInsanity" ${st.indefiniteInsanity?"checked":""}> Indefinite Insanity</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="majorWound" ${st.majorWound?"checked":""}> Major Wound</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="unconscious" ${st.unconscious?"checked":""}> Unconscious</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="dying" ${st.dying?"checked":""}> Dying</div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Skills <span class="small">(★ = occupation skill)</span></h3>
+  <table style="margin-bottom:18px;">
+    <thead><tr><th>Skill</th><th>Regular</th><th>Half</th><th>Fifth</th></tr></thead>
+    <tbody>${skillRows}</tbody>
+  </table>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Combat</h3>
+  <table style="margin-bottom:6px;">
+    <thead><tr><th>Weapon</th><th>Skill</th><th>Damage</th><th># Attacks</th><th>Range</th><th>Ammo</th><th>Malf.</th></tr></thead>
+    <tbody>${weaponRows}</tbody>
+  </table>
+  <div class="grid grid-4" style="margin-bottom:18px;">
+    <div class="derived-card"><div class="val">${d.mov}</div><div class="lbl">Move</div></div>
+    <div class="derived-card"><div class="val">${d.build}</div><div class="lbl">Build</div></div>
+    <div class="derived-card"><div class="val">${halfFifth(getChar("DEX")).half}</div><div class="lbl">Dodge</div></div>
+    <div class="derived-card"><div class="val">${d.db}</div><div class="lbl">Damage Bonus</div></div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">My Story</h3>
+  <p style="white-space:pre-wrap;">${b.story||"—"}</p>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Backstory</h3>
+  <div class="grid grid-2" style="margin-bottom:18px;">
+    <div>${backstoryLeft.map(([l,v])=>`<p><strong>${l}:</strong> ${v||"—"}</p>`).join("")}</div>
+    <div>${backstoryRight.map(([l,v])=>`<p><strong>${l}:</strong> ${v||"—"}</p>`).join("")}</div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:18px;">
+    <div>
+      <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Gear &amp; Possessions</h3>
+      <p style="white-space:pre-wrap;">${e.gear||"—"}</p>
+    </div>
+    <div>
+      <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Wealth</h3>
+      <p><strong>Spending Level:</strong> ${sl.level}<br><strong>Cash:</strong> ${sl.cash}<br><strong>Assets:</strong> ${e.assets||sl.assets}</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Fellow Investigators</h3>
+  <div class="two-col-list" style="margin-bottom:18px;">${fellows}</div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Quick Reference</h3>
+  <p class="small">Degrees of success on a skill or characteristic roll, from best to worst: a roll of 01 is a Critical success; rolling at or under a fifth of the skill is an Extreme success; at or under half is a Hard success; at or under the full skill is a Regular success; anything higher is a Fail; 96–100 (and always 100 if the skill is under 50) is a Fumble. Pushing a roll means trying again with a worse consequence on failure — combat and Sanity rolls can't be pushed.</p>
+  <p class="small">First Aid restores 1 HP once per wound; Medicine restores 1D3 HP. A Major Wound is losing half or more of max HP in a single blow. Hitting 0 HP with a Major Wound means Dying; hitting 0 HP without one means Unconscious. Natural healing is 1 HP per day without a Major Wound, or a weekly healing roll with one.</p>
+
+  <div class="footer-actions">
+    <button data-action="print-sheet">Print / Save as PDF</button>
+  </div>
+  `;
+}
+
+/* ============================ IMPROVEMENT TAB ============================ */
+function improveTemplate(){
+  const eligible = SKILLS.filter(([n])=>!NO_IMPROVEMENT.includes(n));
+  const checks = eligible.map(([name])=>{
+    const checked = state.usedThisSession[name] ? "checked" : "";
+    const total = skillTotal(name, SKILLS.find(s=>s[0]===name)[1]);
+    return `<div class="checkbox-row">
+      <input type="checkbox" data-action="toggle-used" data-skill="${name}" ${checked}>
+      <span>${name} <span class="small">(${total}%)</span></span>
+    </div>`;
+  }).join("");
+
+  const log = state.improvementLog.slice().reverse().map(l=>`<div class="${l.success?'success':'fail'}">${l.text}</div>`).join("") || `<div class="small">No improvement rolls yet this file.</div>`;
+
+  const mythos = state.skills["Cthulhu Mythos"]||0;
+
+  return `
+  <div class="section-title">Field Advancement <span class="stamp">Page 94</span></div>
+  <p class="hint">After a session, tick every skill the investigator successfully used at least once. Run checks to roll 1D100 against the current value for each — a roll <em>higher</em> than the current skill grants +1D10 percentage points (capped at 99). Cthulhu Mythos and Credit Rating never improve this way.</p>
+
+  <div class="two-col-list" style="margin-bottom:16px;">${checks}</div>
+
+  <div class="footer-actions" style="justify-content:flex-start;">
+    <button data-action="run-improvement">Run Improvement Checks</button>
+    <button class="ghost" data-action="clear-used">Clear Checkmarks</button>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:22px;">Improvement Log</h3>
+  <div class="log">${log}</div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:22px;">Cthulhu Mythos &amp; Sanity</h3>
+  <p class="small">Mythos only rises through tomes, spells, and exposure to the truth — never through ordinary use. Raising it lowers Max Sanity to 99 − Mythos.</p>
+  <div class="grid grid-2" style="max-width:420px;">
+    <div class="field"><label>Cthulhu Mythos %</label>
+      <input type="number" min="0" max="99" data-action="set-mythos" value="${mythos}">
+    </div>
+    <div class="derived-card"><div class="val">${99-mythos}</div><div class="lbl">New Max Sanity</div></div>
+  </div>
+  `;
+}
+
+/* ============================ HANDLERS ============================ */
+function attachHandlers(){
+  const root = document.getElementById("sheetContent");
+
+  root.querySelectorAll("[data-action='set-method']").forEach(b=>b.addEventListener("click", ()=>{
+    state.method = b.dataset.method;
+    saveState(); renderContent();
+  }));
+
+  const leftoutSel = root.querySelector("[data-action='set-leftout']");
+  if(leftoutSel) leftoutSel.addEventListener("change", e=>{
+    const prevLeftout = state.leftoutChar;
+    const newLeftout = e.target.value || null;
+    // the char that WAS left out but no longer is: clear its rolled value so it needs a pool assignment
+    if(prevLeftout && prevLeftout!==newLeftout){ state.chars[prevLeftout] = null; }
+    // the char that is NOW left out: drop any pool assignment it held
+    if(newLeftout){ delete state.poolAssignment[newLeftout]; if(state.chars[newLeftout] && state.poolAssignment[newLeftout]===undefined){ /* keep any manually rolled value as-is */ } }
+    state.leftoutChar = newLeftout;
+    saveState(); renderContent();
+  });
+
+  root.querySelectorAll("[data-action='assign-pool']").forEach(sel=>sel.addEventListener("change", e=>{
+    const k = sel.dataset.char;
+    const v = e.target.value ? Number(e.target.value) : null;
+    if(v===null){ delete state.poolAssignment[k]; state.chars[k]=null; }
+    else { state.poolAssignment[k]=v; state.chars[k]=v; }
+    saveState(); renderContent();
+  }));
+
+  root.querySelectorAll("[data-action='roll-leftout']").forEach(b=>b.addEventListener("click", ()=>{
+    const k = b.dataset.char;
+    state.chars[k] = rollChar(CHAR_ROLL_TYPE[k]);
+    saveState(); renderContent();
+  }));
+
+  root.querySelectorAll("[data-action='roll-standard']").forEach(b=>b.addEventListener("click", ()=>{
+    const k = b.dataset.char;
+    state.chars[k] = rollChar(CHAR_ROLL_TYPE[k]);
+    saveState(); renderContent();
+  }));
+
+  root.querySelectorAll("[data-action='manual-set']").forEach(inp=>inp.addEventListener("input", e=>{
+    state.chars[inp.dataset.char] = Number(e.target.value)||0;
+    saveState(); renderContent();
+  }));
+
+  const luckBtn = root.querySelector("[data-action='roll-luck']");
+  if(luckBtn) luckBtn.addEventListener("click", ()=>{
+    state.luck = rollChar("3d6x5");
+    saveState(); renderContent();
+  });
+
+  const ageInp = root.querySelector("[data-action='set-age']");
+  if(ageInp) ageInp.addEventListener("input", e=>{
+    state.age = Number(e.target.value)||0;
+    saveState(); renderContent();
+  });
+
+  const ageBtn = root.querySelector("[data-action='apply-age']");
+  if(ageBtn) ageBtn.addEventListener("click", applyAgeAdjustments);
+
+  // Occupation tab
+  const occSel = root.querySelector("[data-action='set-occupation']");
+  if(occSel) occSel.addEventListener("change", e=>{ state.occupation = e.target.value; saveState(); renderContent(); });
+  const custA = root.querySelector("[data-action='set-custom-a']");
+  if(custA) custA.addEventListener("change", e=>{ state.customFormula.a = e.target.value; saveState(); renderContent(); });
+  const custB = root.querySelector("[data-action='set-custom-b']");
+  if(custB) custB.addEventListener("change", e=>{ state.customFormula.b = e.target.value; saveState(); renderContent(); });
+  const sendPts = root.querySelector("[data-action='send-points-to-skills']");
+  if(sendPts) sendPts.addEventListener("click", ()=>{
+    const occ = OCCUPATIONS.find(o=>o.name===state.occupation);
+    const c = state.chars;
+    let occPoints = 0;
+    if(occ.formula==="custom"){ occPoints = (c.EDU||0)*2 + (c[state.customFormula.a]||0) + (c[state.customFormula.b]||0); }
+    else if(occ.formula==="EDU×4"){ occPoints = (c.EDU||0)*4; }
+    else { const m = occ.formula.match(/EDU×2 \+ (\w+)×2/); if(m) occPoints = (c.EDU||0)*2 + (c[m[1]]||0)*2; }
+    state.skillPoints.occupation = occPoints;
+    state.skillPoints.personal = (c.INT||0)*2;
+    saveState(); activeTab="skills"; renderTabs(); renderContent();
+  });
+  root.querySelectorAll("[data-action='toggle-occskill']").forEach(cb=>cb.addEventListener("change", e=>{
+    const name = cb.dataset.skill;
+    if(e.target.checked){ if(!state.occupationSkills.includes(name)) state.occupationSkills.push(name); }
+    else { state.occupationSkills = state.occupationSkills.filter(s=>s!==name); }
+    saveState(); renderContent();
+  }));
+
+  // Skills tab
+  root.querySelectorAll("[data-action='occ-skill-adj']").forEach(b=>b.addEventListener("click", ()=>{
+    const name = b.dataset.skill;
+    const dir = Number(b.dataset.dir);
+    const spentTotal = Object.values(state.skillSpentOcc).reduce((a,c)=>a+c,0);
+    const remain = state.skillPoints.occupation - spentTotal;
+    const current = state.skillSpentOcc[name]||0;
+    if(dir>0 && state.occupationSkills.includes(name) && remain>=5){ state.skillSpentOcc[name] = current+5; }
+    if(dir<0 && current>=5){ state.skillSpentOcc[name] = current-5; }
+    saveState(); renderContent();
+  }));
+  root.querySelectorAll("[data-action='pers-skill-adj']").forEach(b=>b.addEventListener("click", ()=>{
+    const name = b.dataset.skill;
+    const dir = Number(b.dataset.dir);
+    const spentTotal = Object.values(state.skillSpentPers).reduce((a,c)=>a+c,0);
+    const remain = state.skillPoints.personal - spentTotal;
+    const current = state.skillSpentPers[name]||0;
+    if(dir>0 && remain>=5){ state.skillSpentPers[name] = current+5; }
+    if(dir<0 && current>=5){ state.skillSpentPers[name] = current-5; }
+    saveState(); renderContent();
+  }));
+
+  // Background tab
+  root.querySelectorAll("[data-action='set-bg']").forEach(t=>t.addEventListener("input", e=>{
+    state.background[t.dataset.key] = e.target.value;
+    saveState();
+  }));
+  root.querySelectorAll("[data-action='set-fellow']").forEach(inp=>inp.addEventListener("input", e=>{
+    const idx = Number(inp.dataset.idx);
+    state.fellowInvestigators[idx][inp.dataset.key] = e.target.value;
+    saveState();
+  }));
+
+  // Equipment tab
+  const crInp = root.querySelector("[data-action='set-cr']");
+  if(crInp) crInp.addEventListener("input", e=>{ state.equipment.creditRating = Number(e.target.value)||0; saveState(); renderContent(); });
+  root.querySelectorAll("[data-action='set-eq']").forEach(t=>t.addEventListener("input", e=>{
+    state.equipment[t.dataset.key] = e.target.value; saveState();
+  }));
+  root.querySelectorAll("[data-action='set-weapon']").forEach(inp=>inp.addEventListener("input", e=>{
+    const idx = Number(inp.dataset.idx);
+    state.weapons[idx][inp.dataset.key] = e.target.value;
+    saveState();
+  }));
+  const addWeaponBtn = root.querySelector("[data-action='add-weapon']");
+  if(addWeaponBtn) addWeaponBtn.addEventListener("click", ()=>{
+    state.weapons.push({name:"", skill:"", damage:"", attacks:"", range:"", ammo:"", malf:""});
+    saveState(); renderContent();
+  });
+  root.querySelectorAll("[data-action='remove-weapon']").forEach(b=>b.addEventListener("click", ()=>{
+    state.weapons.splice(Number(b.dataset.idx),1);
+    saveState(); renderContent();
+  }));
+
+  // Sheet tab
+  root.querySelectorAll("[data-action='set-status']").forEach(cb=>cb.addEventListener("change", e=>{
+    state.status[cb.dataset.key] = e.target.checked;
+    saveState();
+  }));
+  const printBtn = root.querySelector("[data-action='print-sheet']");
+  if(printBtn) printBtn.addEventListener("click", ()=>{ buildPrintSheet(); window.print(); });
+
+  // Improvement tab
+  root.querySelectorAll("[data-action='toggle-used']").forEach(cb=>cb.addEventListener("change", e=>{
+    state.usedThisSession[cb.dataset.skill] = e.target.checked;
+    saveState();
+  }));
+  const runBtn = root.querySelector("[data-action='run-improvement']");
+  if(runBtn) runBtn.addEventListener("click", runImprovementChecks);
+  const clearBtn = root.querySelector("[data-action='clear-used']");
+  if(clearBtn) clearBtn.addEventListener("click", ()=>{ state.usedThisSession = {}; saveState(); renderContent(); });
+  const mythosInp = root.querySelector("[data-action='set-mythos']");
+  if(mythosInp) mythosInp.addEventListener("input", e=>{
+    state.skills["Cthulhu Mythos"] = Number(e.target.value)||0;
+    saveState(); renderContent();
   });
 }
 
-function render(){
+function applyAgeAdjustments(){
+  const age = state.age;
+  let checks = 0;
+  let note = "";
+  if(age>=15 && age<=19){ note = "Youthful: consider deducting 5 points total from STR/SIZ, and 5% from EDU; roll Luck twice and keep the higher."; }
+  else if(age<40){ checks = 1; }
+  else if(age<50){ checks = 2; note="Deduct 5 points total across STR/CON/DEX, and 5 from APP."; }
+  else if(age<60){ checks = 3; note="Deduct 10 points total across STR/CON/DEX, and 10 from APP."; }
+  else if(age<70){ checks = 4; note="Deduct 20 points total across STR/CON/DEX, and 15 from APP."; }
+  else if(age<80){ checks = 4; note="Deduct 40 points total across STR/CON/DEX, and 20 from APP."; }
+  else { checks = 4; note="Deduct 80 points total across STR/CON/DEX, and 25 from APP."; }
+
+  let log = [];
+  for(let i=0;i<checks;i++){
+    const roll = rollDie(100);
+    const cur = state.chars.EDU||0;
+    if(roll > cur){
+      const gain = rollDie(10);
+      state.chars.EDU = Math.min(99, cur+gain);
+      log.push(`EDU check: rolled ${roll} vs ${cur} — success, +${gain} (now ${state.chars.EDU})`);
+    } else {
+      log.push(`EDU check: rolled ${roll} vs ${cur} — no improvement`);
+    }
+  }
+  saveState();
+  alert((note?note+"\n\n":"") + (log.length? log.join("\n") : "No EDU improvement checks at this age.") + "\n\nAdjust STR/CON/DEX/APP/SIZ manually on the Characteristics tab (Point-Buy method) to reflect the deduction — the tool won't auto-guess how you split points between characteristics.");
+  renderContent();
+}
+
+function runImprovementChecks(){
+  const toCheck = Object.entries(state.usedThisSession).filter(([k,v])=>v).map(([k])=>k);
+  if(toCheck.length===0){ alert("No skills are checked. Tick the skills used successfully this session first."); return; }
+  toCheck.forEach(name=>{
+    const base = SKILLS.find(s=>s[0]===name)[1];
+    const current = skillTotal(name, base);
+    const roll = rollDie(100);
+    if(roll > current){
+      const gain = rollDie(10);
+      state.skillImprovement[name] = (state.skillImprovement[name]||0) + gain;
+      state.improvementLog.push({success:true, text:`${name}: rolled ${roll} vs ${current}% — success, +${gain}% (now ${current+gain}%)`});
+    } else {
+      state.improvementLog.push({success:false, text:`${name}: rolled ${roll} vs ${current}% — no change`});
+    }
+  });
+  state.usedThisSession = {};
+  saveState();
+  renderContent();
+}
+
+function buildPrintSheet(){
+  document.getElementById("printSheet").innerHTML = sheetTemplate();
+}
+
+/* ============================ TOP-BAR ============================ */
+document.getElementById("invName").value = state.name || "";
+document.getElementById("invName").addEventListener("input", e=>{ state.name = e.target.value; saveState(); });
+document.getElementById("saveBtn").addEventListener("click", ()=>{ saveState(); alert("Case file saved to this browser."); });
+document.getElementById("loadBtn").addEventListener("click", ()=>{ loadState(); document.getElementById("invName").value = state.name||""; renderContent(); alert("Loaded last saved case file."); });
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("Start a new, blank case file? This clears the current investigator (saved file on disk is untouched until you save).")){
+    state = freshState(); saveState(); document.getElementById("invName").value=""; renderContent();
+  }
+});
+
+/* ============================ INIT ============================ */
+try{
   renderTabs();
-  if(state.step===1) renderStep1();
-  else if(state.step===2) renderStep2();
-  else if(state.step===3) renderStep3();
-  else if(state.step===4) renderStep4();
-  else renderStep5();
+  renderContent();
+  if(storageBlocked){
+    const warn = document.createElement("div");
+    warn.style.cssText = "background:#5c1717;color:#ece2c6;padding:10px 14px;font-family:'Special Elite',monospace;font-size:12px;text-align:center;";
+    warn.textContent = "This browser is blocking saved storage (common in private/incognito modes or in-app browsers), so progress won't persist after you close this tab. Everything else still works.";
+    document.body.insertBefore(warn, document.body.firstChild);
+  }
+}catch(err){
+  document.body.innerHTML = '<div style="padding:30px;font-family:monospace;background:#ece2c6;color:#1e1911;">Something went wrong loading the builder: '+ (err && err.message ? err.message : err) +'. Try opening this file in a different browser (Chrome or Safari), or downloading it again.</div>';
 }
-
-/* ---- STEP 1: Characteristics ---- */
-function renderStep1(){
-  hostEl.innerHTML = `
-    <h2 class="step-title">Allocate Characteristics</h2>
-    <p class="step-desc">Assign each of the eight values below — 40, 50, 50, 50, 60, 60, 70, 80 — to one characteristic. These become your investigator's "Regular" scores; Half and Fifth are calculated for you.</p>
-    <div class="pool-strip" id="poolStrip"><div class="pool-label">Available Values</div></div>
-    <div class="char-grid" id="charGrid"></div>
-    <div class="btn-row">
-      <button class="btn" id="lockBtn">Lock In &amp; Continue →</button>
-    </div>
-  `;
-  const poolStrip = document.getElementById('poolStrip');
-  POOL_VALUES.forEach((v,idx)=>{
-    const used = poolIndexUsedElsewhere(idx,null) || Object.values(state.assignment).includes(idx);
-    const chip=document.createElement('div');
-    chip.className='pool-chip'+(used?' used':'');
-    chip.textContent=v;
-    poolStrip.appendChild(chip);
-  });
-
-  const grid = document.getElementById('charGrid');
-  CHAR_KEYS.forEach(key=>{
-    const card=document.createElement('div');
-    card.className='char-card';
-    const currentIdx = state.assignment[key];
-    let options = `<option value="">— choose —</option>`;
-    POOL_VALUES.forEach((v,idx)=>{
-      const usedElsewhere = poolIndexUsedElsewhere(idx,key);
-      if(usedElsewhere) return;
-      const sel = (currentIdx===idx)?'selected':'';
-      options += `<option value="${idx}" ${sel}>${v}</option>`;
-    });
-    const val = currentIdx!==undefined ? POOL_VALUES[currentIdx] : null;
-    card.innerHTML = `
-      <div class="cname">${key}<span class="cfull">${CHAR_FULL[key]}</span></div>
-      <select data-key="${key}">${options}</select>
-      <div class="derived">
-        ${val ? `<span>Half: <b>${half(val)}</b></span><span>Fifth: <b>${fifth(val)}</b></span>` : ''}
-      </div>
-    `;
-    grid.appendChild(card);
-    card.querySelector('select').addEventListener('change',(e)=>{
-      const v = e.target.value;
-      if(v==='') delete state.assignment[key];
-      else state.assignment[key]=parseInt(v,10);
-      renderStep1();
-    });
-  });
-
-  document.getElementById('lockBtn').disabled = !allAssigned();
-  document.getElementById('lockBtn').onclick = ()=>{
-    if(!allAssigned()) return;
-    state.step=2; render();
-  };
-}
-
-/* ---- STEP 2: Occupation ---- */
-function renderStep2(){
-  hostEl.innerHTML = `
-    <h2 class="step-title">Choose an Occupation</h2>
-    <p class="step-desc">Your occupation suggests which eight skills (plus Credit Rating) will receive your occupation skill values.</p>
-    <input type="text" class="occ-search" id="occSearch" placeholder="Search 131 occupations…">
-    <div class="occ-list" id="occList"></div>
-    <div id="occDetailHost"></div>
-    <div class="btn-row split">
-      <button class="btn secondary" id="backBtn1">← Back</button>
-      <button class="btn" id="toStep3">Choose Occupation Skills →</button>
-    </div>
-  `;
-  const search = document.getElementById('occSearch');
-  const list = document.getElementById('occList');
-
-  function renderList(filter=''){
-    list.innerHTML='';
-    const f = filter.toLowerCase();
-    OCCUPATIONS.filter(o=>o.name.toLowerCase().includes(f)).forEach(o=>{
-      const item=document.createElement('div');
-      item.className='occ-item'+(state.occupation&&state.occupation.name===o.name?' selected':'');
-      item.innerHTML = `<span>${o.name}</span><span class="tag">${o.income.split('.')[0].slice(0,28)}</span>`;
-      item.onclick=()=>{
-        if(!state.occupation || state.occupation.name!==o.name){
-          state.occupation=o;
-          state.occChosen=[];
-          state.occValueAssignment={};
-          state.interestChosen=[];
-        }
-        renderStep2();
-      };
-      list.appendChild(item);
-    });
-  }
-  renderList();
-  search.addEventListener('input',e=>renderList(e.target.value));
-
-  const detailHost = document.getElementById('occDetailHost');
-  if(state.occupation){
-    const o = state.occupation;
-    const resolvedNames = (o.resolvedSkills||[]).map(r=>r.name);
-    const n = resolvedNames.length;
-    const fillNote = n<8
-      ? `Only ${n} skill${n===1?'':'s'} map onto the sheet — you'll pick ${8-n} more of your own choosing.`
-      : (n>8 ? `${n} skills map onto the sheet — you'll choose your best 8.` : `Exactly 8 skills map onto the sheet.`);
-    detailHost.innerHTML = `
-      <div class="occ-detail">
-        <h3>${o.name}</h3>
-        <div class="row"><b>Income</b>${o.income}</div>
-        <div class="row"><b>Contacts</b>${o.contacts}</div>
-        ${o.special? `<div class="row"><b>Special</b>${o.special}</div>`:''}
-        <div class="row"><b>Sheet Skills</b>${resolvedNames.length ? resolvedNames.join(', ') : '<em>none map directly — pick 8 freely</em>'}</div>
-        <div class="row" style="font-size:12.5px;color:var(--text-soft);"><b>As Listed</b>${o.skills.join(', ')}</div>
-        <p class="hint" style="margin:10px 0 0;">${fillNote}</p>
-      </div>
-    `;
-  } else {
-    detailHost.innerHTML = `<div class="hint">Select an occupation from the list to see its suggested skills.</div>`;
-  }
-
-  document.getElementById('backBtn1').onclick=()=>{state.step=1; render();};
-  const nextBtn = document.getElementById('toStep3');
-  nextBtn.disabled = !state.occupation;
-  nextBtn.onclick=()=>{ if(state.occupation){state.step=3; render();} };
-}
-
-/* ---- STEP 3: Occupation Skills (pick 8 + assign 70/60/60/50/50/50/40/40/40 incl. Credit Rating) ---- */
-function renderStep3(){
-  const suggested = occSuggestedNames();
-  const suggestedArr = Array.from(suggested);
-  const fillMode = suggestedArr.length < 8;
-
-  // In fill mode, the occupation's own skills are mandatory — lock them in automatically.
-  if(fillMode){
-    suggestedArr.forEach(n=>{
-      if(!state.occChosen.includes(n)) state.occChosen.push(n);
-    });
-  } else {
-    // Only suggested skills are pickable; drop anything stale from a previously chosen occupation.
-    state.occChosen = state.occChosen.filter(n=>suggestedArr.includes(n));
-  }
-
-  const candidates = fillMode ? candidateSkillNames() : suggestedArr;
-  const fillCount = fillMode ? 8 - suggestedArr.length : 0;
-  const introNote = fillMode
-    ? `<b>${state.occupation.name}</b> maps onto only ${suggestedArr.length} sheet skill${suggestedArr.length===1?'':'s'} (locked in below, marked "required"). Pick ${fillCount} more skill${fillCount===1?'':'s'} of your own choosing to round out the eight.`
-    : `Pick your best <b>eight</b> from the skills <b>${state.occupation.name}</b> suggests.`;
-
-  hostEl.innerHTML = `
-    <h2 class="step-title">Occupation Skills &amp; Credit Rating</h2>
-    <p class="step-desc">${introNote} Then assign the fixed values <b>70, 60, 60, 50, 50, 50, 40, 40, 40</b> across those eight skills plus Credit Rating (nine slots total). These values replace the sheet's printed base value; no starting investigator may put points in Cthulhu Mythos.</p>
-
-    <h3 style="font-family:'Cinzel',serif;font-size:16px;color:var(--teal);margin:0 0 8px;">1. Pick 8 skills <span id="pickCount" class="calc"></span></h3>
-    <div class="filter-row">
-      <input type="text" id="skillFilterA" placeholder="Filter skills…">
-    </div>
-    <div class="occ-list" id="pickList" style="max-height:280px;"></div>
-
-    <div id="assignHost" style="margin-top:26px;"></div>
-
-    <div class="btn-row split">
-      <button class="btn secondary" id="backBtn2">← Back</button>
-      <button class="btn" id="toStep4">Continue to Personal Interests →</button>
-    </div>
-  `;
-
-  function renderPickList(filter=''){
-    const f=filter.toLowerCase();
-    const pickList = document.getElementById('pickList');
-    pickList.innerHTML='';
-    candidates.filter(n=>n.toLowerCase().includes(f)).forEach(name=>{
-      const isSug = suggested.has(name);
-      const locked = fillMode && isSug; // occupation's own skill — mandatory in fill mode
-      const checked = state.occChosen.includes(name);
-      const desc = descFor(name);
-      const expanded = state.infoExpanded.has(name);
-      const statusTag = locked ? 'required' : (checked ? 'chosen' : '');
-      const item=document.createElement('div');
-      item.className='occ-item'+(checked?' selected':'')+(locked?' locked':'');
-      item.innerHTML = `<span>${name}${isSug?' <span class="star" style="color:var(--rust)">★</span>':''}${desc?` <span class="info-toggle" title="What does this skill do?">ⓘ</span>`:''}</span><span class="tag">${statusTag}</span>`;
-      item.onclick=(e)=>{
-        if(e.target.classList.contains('info-toggle')){
-          e.stopPropagation();
-          toggleInfo(name);
-          renderPickList(document.getElementById('skillFilterA').value);
-          return;
-        }
-        if(locked) return; // can't remove a mandatory occupation skill
-        if(checked){
-          state.occChosen = state.occChosen.filter(n=>n!==name);
-          delete state.occValueAssignment[name];
-        } else {
-          if(state.occChosen.length>=8) return;
-          state.occChosen.push(name);
-        }
-        renderStep3();
-      };
-      pickList.appendChild(item);
-      if(desc && expanded){
-        const descEl=document.createElement('div');
-        descEl.className='skill-desc';
-        descEl.textContent=desc;
-        pickList.appendChild(descEl);
-      }
-    });
-    document.getElementById('pickCount').textContent = `(${state.occChosen.length} / 8 selected)`;
-  }
-  renderPickList();
-  document.getElementById('skillFilterA').addEventListener('input',e=>renderPickList(e.target.value));
-
-  const assignHost = document.getElementById('assignHost');
-  if(state.occChosen.length===8){
-    const slots = occSlotSkills(); // 8 chosen + Credit Rating
-    assignHost.innerHTML = `
-      <h3 style="font-family:'Cinzel',serif;font-size:16px;color:var(--teal);margin:0 0 8px;">2. Assign the nine values</h3>
-      <div class="pool-strip" id="valuePoolStrip"><div class="pool-label">Available Values</div></div>
-      <div class="char-grid" id="valueGrid"></div>
-    `;
-    const vStrip = document.getElementById('valuePoolStrip');
-    OCC_VALUE_POOL.forEach((v,idx)=>{
-      const used = occValuePoolIndexUsedElsewhere(idx,null) || Object.values(state.occValueAssignment).includes(idx);
-      const chip=document.createElement('div');
-      chip.className='pool-chip'+(used?' used':'');
-      chip.textContent=v;
-      vStrip.appendChild(chip);
-    });
-    const vGrid = document.getElementById('valueGrid');
-    slots.forEach(name=>{
-      const card=document.createElement('div');
-      card.className='char-card';
-      const currentIdx = state.occValueAssignment[name];
-      let options = `<option value="">— choose —</option>`;
-      OCC_VALUE_POOL.forEach((v,idx)=>{
-        if(occValuePoolIndexUsedElsewhere(idx,name)) return;
-        const sel=(currentIdx===idx)?'selected':'';
-        options += `<option value="${idx}" ${sel}>${v}</option>`;
-      });
-      const val = currentIdx!==undefined ? OCC_VALUE_POOL[currentIdx] : null;
-      card.innerHTML = `
-        <div class="cname">${name}${name==='Credit Rating'?'<span class="cfull">fixed 9th slot</span>':''}</div>
-        <select data-key="${name}">${options}</select>
-        <div class="derived">${val?`<span>Half: <b>${half(val)}</b></span><span>Fifth: <b>${fifth(val)}</b></span>`:''}</div>
-      `;
-      vGrid.appendChild(card);
-      card.querySelector('select').addEventListener('change',e=>{
-        const v=e.target.value;
-        if(v==='') delete state.occValueAssignment[name];
-        else state.occValueAssignment[name]=parseInt(v,10);
-        renderStep3();
-      });
-    });
-  } else {
-    assignHost.innerHTML = `<div class="hint">Select exactly 8 skills above to unlock value assignment.</div>`;
-  }
-
-  document.getElementById('backBtn2').onclick=()=>{state.step=2; render();};
-  const nextBtn = document.getElementById('toStep4');
-  nextBtn.disabled = !occSlotsComplete();
-  nextBtn.onclick=()=>{ if(occSlotsComplete()){state.step=4; render();} };
-}
-
-/* ---- STEP 4: Personal Interest Skills (pick 4, each +20 over base) ---- */
-function renderStep4(){
-  const used = new Set(occSlotSkills());
-  const eligible = BASE_SKILLS.map(s=>s[0])
-    .filter(n=>n!=='Cthulhu Mythos' && !used.has(n));
-
-  hostEl.innerHTML = `
-    <h2 class="step-title">Personal Interest Skills</h2>
-    <p class="step-desc">Pick exactly <b>four</b> non-occupation skills your investigator picked up outside of work. Each gets <b>+20</b> added to its printed base value.</p>
-    <div class="filter-row">
-      <input type="text" id="skillFilterB" placeholder="Filter skills…">
-      <span class="calc" id="intCount"></span>
-    </div>
-    <div class="occ-list" id="intList" style="max-height:320px;"></div>
-    <div class="btn-row split">
-      <button class="btn secondary" id="backBtn3">← Back</button>
-      <button class="btn" id="toStep5">Finish Dossier →</button>
-    </div>
-  `;
-
-  function renderList(filter=''){
-    const f=filter.toLowerCase();
-    const intList = document.getElementById('intList');
-    intList.innerHTML='';
-    eligible.filter(n=>n.toLowerCase().includes(f)).forEach(name=>{
-      const checked = state.interestChosen.includes(name);
-      const base = baseValFor(name);
-      const desc = descFor(name);
-      const expanded = state.infoExpanded.has(name);
-      const item=document.createElement('div');
-      item.className='occ-item'+(checked?' selected':'');
-      item.innerHTML = `<span>${name}${desc?` <span class="info-toggle" title="What does this skill do?">ⓘ</span>`:''}</span><span class="tag">${base}% → ${checked?base+20:base}%</span>`;
-      item.onclick=(e)=>{
-        if(e.target.classList.contains('info-toggle')){
-          e.stopPropagation();
-          toggleInfo(name);
-          renderList(document.getElementById('skillFilterB').value);
-          return;
-        }
-        if(checked){
-          state.interestChosen = state.interestChosen.filter(n=>n!==name);
-        } else {
-          if(state.interestChosen.length>=4) return;
-          state.interestChosen.push(name);
-        }
-        renderStep4();
-      };
-      intList.appendChild(item);
-      if(desc && expanded){
-        const descEl=document.createElement('div');
-        descEl.className='skill-desc';
-        descEl.textContent=desc;
-        intList.appendChild(descEl);
-      }
-    });
-    document.getElementById('intCount').textContent = `${state.interestChosen.length} / 4 selected`;
-  }
-  renderList();
-  document.getElementById('skillFilterB').addEventListener('input',e=>renderList(e.target.value));
-
-  document.getElementById('backBtn3').onclick=()=>{state.step=3; render();};
-  const nextBtn = document.getElementById('toStep5');
-  nextBtn.disabled = state.interestChosen.length!==4;
-  nextBtn.onclick=()=>{ if(state.interestChosen.length===4){state.step=5; render();} };
-}
-
-/* ---- STEP 5: Dossier ---- */
-/* Column layout mirrors the printed 1920s CoC7 sheet exactly */
-const SHEET_COL_A = ['Accounting','Anthropology','Appraise','Archaeology','Art / Craft','Charm','Climb','Credit Rating','Cthulhu Mythos','Disguise','Dodge','Drive Auto','Elec. Repair','Fast Talk','Fighting (Brawl)','Firearms (Handgun)'];
-const SHEET_COL_B = ['Firearms (Rifle/Shotgun)','First Aid','History','Intimidate','Jump','Language (Other)','Language (Own)','Law','Library Use','Listen','Locksmith','Mech. Repair','Medicine','Natural World','Navigate','Occult'];
-const SHEET_COL_C = ['Persuade','Pilot','Psychoanalysis','Psychology','Ride','Science','Sleight of Hand','Spot Hidden','Stealth','Survival','Swim','Throw','Track'];
-
-function renderStep5(){
-  const d = computeDerived();
-  const trainedSet = new Set([...occSlotSkills(), ...state.interestChosen]);
-
-  function charCell(key){
-    const v = charValue(key);
-    return `
-      <div class="char-cell">
-        <div class="lbl">${key} <small>${CHAR_FULL[key]}</small></div>
-        <div class="subrow"><div class="box">${v}</div><div class="box">${half(v)}</div><div class="box">${fifth(v)}</div></div>
-        <div class="subhead"><span>Reg</span><span>Half</span><span>Fifth</span></div>
-      </div>`;
-  }
-  function derivedCell(label, a, aVal, b, bVal){
-    return `
-      <div class="char-cell">
-        <div class="lbl">${label}</div>
-        <div class="subrow"><div class="box">${aVal}</div><div class="box">${bVal}</div></div>
-        <div class="subhead"><span>${a}</span><span>${b}</span></div>
-      </div>`;
-  }
-
-  function skillRow(name){
-    const val = finalSkillValue(name);
-    const isMythos = name==='Cthulhu Mythos';
-    const checked = trainedSet.has(name);
-    return `
-      <div class="sheet-skill-row${isMythos?' dim':''}">
-        <span class="chk">${isMythos ? '☐' : (checked ? '☑' : '☐')}</span>
-        <span class="sname">${name} <i>(${val}%)</i></span>
-        <span class="sbox">${val}</span><span class="sbox">${half(val)}</span><span class="sbox">${fifth(val)}</span>
-      </div>`;
-  }
-  function colHeader(){
-    return `<div class="sheet-col-head"><span></span><span>Skill</span><span>Reg</span><span>Half</span><span>Fifth</span></div>`;
-  }
-
-  // custom occupation-specific skills (not on the standard sheet) get appended after Track,
-  // the same way the printed sheet leaves a few blank rows at the bottom of the third column
-  const customSkills = state.occChosen.filter(n=>!BASE_SKILLS.find(s=>s[0]===n));
-
-  hostEl.innerHTML = `
-    <h2 class="step-title">Investigator Dossier</h2>
-    <p class="step-desc">Laid out to match the official Chaosium 1920s investigator sheet. Edit identity details below, then print or save this page as your record.</p>
-
-    <div class="sheet-replica">
-      <div class="sheet-title-bar">1920s Era Investigator</div>
-
-      <div class="sheet-idrow no-print">
-        <div class="field"><label>Name</label><input id="fName" value="${state.identity.name}"></div>
-        <div class="field"><label>Birthplace</label><input id="fBirth" value="${state.identity.birthplace}"></div>
-        <div class="field"><label>Pronoun</label><input id="fPro" value="${state.identity.pronoun}"></div>
-      </div>
-      <div class="sheet-idrow no-print">
-        <div class="field"><label>Occupation</label><span class="val">${state.occupation.name}</span></div>
-        <div class="field"><label>Residence</label><input id="fRes" value="${state.identity.residence}"></div>
-        <div class="field"><label>Age</label><input id="fAge" value="${state.identity.age}"></div>
-      </div>
-      <div class="sheet-idrow print-only" style="display:none;">
-        <div class="field"><label>Name</label><span class="val">${state.identity.name}</span></div>
-        <div class="field"><label>Birthplace</label><span class="val">${state.identity.birthplace}</span></div>
-        <div class="field"><label>Pronoun</label><span class="val">${state.identity.pronoun}</span></div>
-      </div>
-      <div class="sheet-idrow print-only" style="display:none;">
-        <div class="field"><label>Occupation</label><span class="val">${state.occupation.name}</span></div>
-        <div class="field"><label>Residence</label><span class="val">${state.identity.residence}</span></div>
-        <div class="field"><label>Age</label><span class="val">${state.identity.age}</span></div>
-      </div>
-
-      <div class="sheet-section-label">Characteristics</div>
-      <div class="char-block">
-        ${charCell('STR')}${charCell('SIZ')}${derivedCell('Hit Points','Max','Cur',d.hp,d.hp)}
-        ${charCell('CON')}${charCell('POW')}${derivedCell('Magic Points','Max','Cur',d.mp,d.mp)}
-        ${charCell('DEX')}${charCell('APP')}<div class="char-cell no-print" id="luckBox" style="cursor:pointer;">
-          <div class="lbl">Luck ${state.luck?'':'<small>(click to roll)</small>'}</div>
-          <div class="subrow"><div class="box">${state.luck ?? '—'}</div><div class="box">${state.luck ?? '—'}</div></div>
-          <div class="subhead"><span>Start</span><span>Cur</span></div>
-        </div>
-        <div class="char-cell print-only" style="display:none;">
-          <div class="lbl">Luck</div>
-          <div class="subrow"><div class="box">${state.luck ?? '—'}</div><div class="box">${state.luck ?? '—'}</div></div>
-          <div class="subhead"><span>Start</span><span>Cur</span></div>
-        </div>
-        ${charCell('INT')}${charCell('EDU')}${derivedCell('Sanity','Start','Cur',d.san,d.san)}
-      </div>
-
-      <div class="insanity-row">
-        <div class="item">Max Sanity <span class="box" style="width:auto;padding:1px 8px;">99</span></div>
-        <div class="item"><span class="box"></span> Temporary Insanity</div>
-        <div class="item"><span class="box"></span> Indefinite Insanity</div>
-        <div class="item"><span class="box"></span> Major Wound</div>
-        <div class="item"><span class="box"></span> Unconscious</div>
-        <div class="item"><span class="box"></span> Dying</div>
-      </div>
-
-      <div class="sheet-section-label">Skills</div>
-      <div class="sheet-skills-grid">
-        <div>${colHeader()}${SHEET_COL_A.map(skillRow).join('')}</div>
-        <div>${colHeader()}${SHEET_COL_B.map(skillRow).join('')}</div>
-        <div>${colHeader()}${SHEET_COL_C.map(skillRow).join('')}${customSkills.map(skillRow).join('')}</div>
-      </div>
-
-      <div class="sheet-section-label">Combat</div>
-      <div class="sheet-combat-wrap">
-        <table class="sheet-combat">
-          <thead><tr><th>Weapon</th><th>Skill</th><th>Damage</th><th># Att</th><th>Range</th><th>Ammo</th><th>Malf.</th></tr></thead>
-          <tbody>
-            <tr><td>Brawl</td><td>${finalSkillValue('Fighting (Brawl)')}%</td><td>1D3 + DB</td><td>1</td><td>-</td><td>-</td><td>-</td></tr>
-            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-          </tbody>
-        </table>
-        <div class="combat-side">
-          <div class="char-cell"><div class="lbl">Move</div><div class="subrow"><div class="box">${d.mov}</div></div></div>
-          <div class="char-cell"><div class="lbl">Build</div><div class="subrow"><div class="box">${d.build}</div></div></div>
-          <div class="char-cell"><div class="lbl">Damage Bonus</div><div class="subrow"><div class="box">${d.db}</div></div></div>
-          <div class="char-cell"><div class="lbl">Dodge</div><div class="subrow"><div class="box">${finalSkillValue('Dodge')}</div><div class="box">${half(finalSkillValue('Dodge'))}</div><div class="box">${fifth(finalSkillValue('Dodge'))}</div></div>
-            <div class="subhead"><span>Reg</span><span>Half</span><span>Fifth</span></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="occ-detail" style="margin-top:20px;">
-      <h3>${state.occupation.name} <span style="font-size:12px;font-family:'Courier Prime';color:var(--text-soft);text-transform:none;letter-spacing:0;">— reference (not on the printed sheet)</span></h3>
-      <div class="row"><b>Income</b>${state.occupation.income}</div>
-      <div class="row"><b>Contacts</b>${state.occupation.contacts}</div>
-      ${state.occupation.special?`<div class="row"><b>Special</b>${state.occupation.special}</div>`:''}
-    </div>
-
-    <div class="btn-row split no-print">
-      <button class="btn secondary" id="backBtn4">← Back to Interests</button>
-      <div style="display:flex;gap:12px;">
-        <button class="btn secondary" id="downloadBtn">Download as Text</button>
-        <button class="btn" id="printBtn">Print Sheet</button>
-      </div>
-    </div>
-  `;
-
-  ['fName','fBirth','fRes','fPro','fAge'].forEach(id=>{
-    document.getElementById(id).addEventListener('input',e=>{
-      const map={fName:'name',fBirth:'birthplace',fRes:'residence',fPro:'pronoun',fAge:'age'};
-      state.identity[map[id]] = e.target.value;
-    });
-  });
-  document.getElementById('luckBox').onclick=()=>{
-    const roll = ()=>Math.floor(Math.random()*6)+1;
-    state.luck = (roll()+roll()+roll())*5;
-    renderStep5();
-  };
-  document.getElementById('backBtn4').onclick=()=>{state.step=4; render();};
-  document.getElementById('printBtn').onclick=()=>window.print();
-  document.getElementById('downloadBtn').onclick=()=>{
-    const allSkillNames = [...SHEET_COL_A, ...SHEET_COL_B, ...SHEET_COL_C, ...customSkills];
-    let txt = `1920s ERA INVESTIGATOR\n`;
-    txt += `Name: ${state.identity.name}\nOccupation: ${state.occupation.name}\n`;
-    txt += `Birthplace: ${state.identity.birthplace}\nResidence: ${state.identity.residence}\n`;
-    txt += `Pronoun: ${state.identity.pronoun}\nAge: ${state.identity.age}\n\n`;
-    txt += `CHARACTERISTICS (Reg/Half/Fifth)\n`;
-    CHAR_KEYS.forEach(k=>{const v=charValue(k); txt+=`${k}: ${v}/${half(v)}/${fifth(v)}\n`;});
-    txt += `\nHit Points: ${d.hp}  Magic Points: ${d.mp}  Sanity: ${d.san}  Luck: ${state.luck??'-'}\n`;
-    txt += `Move: ${d.mov}  Build: ${d.build}  Damage Bonus: ${d.db}\n`;
-    txt += `\nSKILLS (Reg/Half/Fifth)\n`;
-    allSkillNames.forEach(n=>{const v=finalSkillValue(n); txt+=`${n}: ${v}/${half(v)}/${fifth(v)}${trainedSet.has(n)?' *':''}\n`;});
-    txt += `\n* = trained (occupation or personal interest skill)\n`;
-    txt += `\nOCCUPATION\nIncome: ${state.occupation.income}\nContacts: ${state.occupation.contacts}\nSpecial: ${state.occupation.special}\n`;
-    const blob = new Blob([txt],{type:'text/plain'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href=url; a.download=(state.identity.name||'investigator').replace(/\s+/g,'_')+'_dossier.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-}
-
-render();
-
 </script>
 </body>
 </html>
