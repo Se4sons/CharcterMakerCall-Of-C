@@ -253,7 +253,24 @@ td{ padding:5px 4px; border-bottom:1px solid var(--paper-line); vertical-align:m
   display:flex; gap:10px; justify-content:flex-end; margin-top:20px; flex-wrap:wrap;
 }
 
+.stat-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:10px; }
+@media(max-width:700px){ .stat-grid{ grid-template-columns:1fr; } }
+.stat-box{ border:1px solid rgba(30,25,17,0.35); padding:7px 9px; background:rgba(255,255,255,0.3); }
+.stat-box .stat-name{ font-family:'Cinzel',serif; font-weight:700; color:var(--wax-dark); font-size:14px; }
+.stat-box .stat-top{ display:flex; justify-content:space-between; align-items:baseline; }
+.stat-box .stat-total{ font-family:'Cinzel',serif; font-size:20px; }
+.stat-sub{ display:flex; gap:4px; justify-content:flex-end; margin-top:3px; }
+.stat-sub-box{ width:28px; text-align:center; border:1px solid var(--ink-soft); background:rgba(255,255,255,0.45); font-family:'Special Elite',monospace; font-size:11px; padding:1px 0; }
+.stat-sub-label{ font-family:'Special Elite',monospace; font-size:8px; text-transform:uppercase; color:var(--ink-soft); text-align:center; width:28px; }
+.print-page{ }
+@media print{
+  .print-page{ page-break-after: always; }
+  .print-page:last-child{ page-break-after: auto; }
+  .no-print{ display:none; }
+  @page{ margin: 0.5in; }
+}
 .print-sheet{ display:none; }
+
 @media print{
   body *{ visibility:hidden; }
   .print-sheet, .print-sheet *{ visibility:visible; }
@@ -263,8 +280,16 @@ td{ padding:5px 4px; border-bottom:1px solid var(--paper-line); vertical-align:m
 .print-sheet h3{ break-after: avoid; }
 .print-sheet table{ margin-bottom:14px; }
 
-.small{ font-size:12px; color: var(--ink-soft); }
-.step-btn{ padding:3px 8px; font-size:11px; }
+.skill-block{ columns:3; column-gap:22px; margin-bottom:6px; }
+@media(max-width:700px){ .skill-block{ columns:1; } }
+.skill-line{ display:flex; align-items:center; gap:6px; break-inside:avoid; padding:3px 0; font-size:13px; border-bottom:1px dotted var(--paper-line); }
+.skill-line input[type=checkbox]{ width:auto; flex:0 0 auto; }
+.skill-line .name{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.skill-line .spec-input{ width:70px; font-size:11px; padding:1px 3px; }
+.skill-boxes{ display:flex; gap:3px; flex:0 0 auto; }
+.skill-box{ width:24px; height:19px; border:1px solid var(--ink-soft); text-align:center; font-size:11px; line-height:19px; background:rgba(255,255,255,0.45); font-family:'Special Elite',monospace; }
+.skill-box-header{ display:flex; gap:3px; justify-content:flex-end; font-family:'Special Elite',monospace; font-size:9px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px;}
+.skill-box-header span{ width:24px; text-align:center; }
 .two-col-list{ columns:2; column-gap:24px; }
 @media(max-width:700px){ .two-col-list{ columns:1; } }
 .checkbox-row{ display:flex; align-items:center; gap:8px; break-inside:avoid; padding:2px 0; }
@@ -318,7 +343,7 @@ const CHAR_KEYS = ["STR","CON","SIZ","DEX","APP","INT","POW","EDU"];
 const CHAR_LABELS = {STR:"Strength",CON:"Constitution",SIZ:"Size",DEX:"Dexterity",APP:"Appearance",INT:"Intelligence",POW:"Power",EDU:"Education"};
 // which formula each characteristic normally uses when rolled the standard way
 const CHAR_ROLL_TYPE = {STR:"3d6x5",CON:"3d6x5",DEX:"3d6x5",APP:"3d6x5",POW:"3d6x5",SIZ:"2d6+6x5",INT:"2d6+6x5",EDU:"2d6+6x5"};
-const QUICKFIRE_POOL = [40,50,50,50,60,60,70,80];
+const QUICKFIRE_POOL = [40,50,50,60,60,70,80];
 
 const SKILLS = [
   ["Accounting",5],["Anthropology",1],["Appraise",5],["Archaeology",1],["Art/Craft",5],
@@ -332,7 +357,8 @@ const SKILLS = [
   ["Read Lips",1],["Ride",5],["Science",1],["Sleight of Hand",10],["Spot Hidden",25],
   ["Stealth",20],["Survival",10],["Swim",20],["Throw",20],["Track",10]
 ];
-const NO_IMPROVEMENT = ["Cthulhu Mythos","Credit Rating"];
+const NO_IMPROVEMENT = ["Credit Rating"];
+const EARNED_SKILLS = ["Cthulhu Mythos","Hypnosis"];
 
 const OCCUPATIONS = [
   {name:"Antiquarian", formula:"EDU×2 + APP×2", cr:"30–70"},
@@ -353,11 +379,15 @@ const OCCUPATIONS = [
   {name:"Soldier", formula:"EDU×2 + CON×2", cr:"9–30"},
   {name:"Student", formula:"EDU×2 + INT×2", cr:"9–20"},
   {name:"Waiter / Shopkeep", formula:"EDU×2 + APP×2", cr:"9–20"},
-  {name:"Custom", formula:"custom", cr:"1-100"}
+  {name:"Custom", formula:"custom", cr:"—"}
 ];
+
+const CATEGORY_DEFAULTS = { "Science":1, "Language":1, "Survival":10, "Fighting":1, "Firearms":1 };
+const CATEGORIES = ["Science","Language","Survival","Fighting","Firearms"];
 
 /* ============================ STATE ============================ */
 let state = null;
+let customSkillIdCounter = 0;
 function freshState(){
   return {
     name:"",
@@ -377,8 +407,10 @@ function freshState(){
     skillImprovement: Object.fromEntries(SKILLS.map(s=>[s[0],0])),
     background:{ birthplace:"", residence:"", pronoun:"", story:"", desc:"", ideology:"", people:"", locations:"", possessions:"", traits:"", injuries:"", phobias:"", arcaneTomes:"", encounters:"" },
     status:{ tempInsanity:false, indefiniteInsanity:false, majorWound:false, unconscious:false, dying:false },
+    tracker:{ currentHP:null, currentMP:null, currentSAN:null, log:[] },
     weapons:[ {name:"Brawl", skill:"Fighting (Brawl)", damage:"1D3 + DB", attacks:"1", range:"—", ammo:"—", malf:"—"} ],
     fellowInvestigators: [0,1,2,3,4,5].map(()=>({name:"", player:""})),
+    customSkills: [],
     equipment:{ creditRating:10, cash:"", assets:"", gear:"" },
     sanityMythos: { mythos:0 },
     improvementLog: [],
@@ -407,13 +439,15 @@ function loadState(){
     skillSpentOcc: Object.assign({}, fresh.skillSpentOcc, loaded.skillSpentOcc||{}),
     skillSpentPers: Object.assign({}, fresh.skillSpentPers, loaded.skillSpentPers||{}),
     skillImprovement: Object.assign({}, fresh.skillImprovement, loaded.skillImprovement||{}),
-    occupationSkills: loaded.occupationSkills || fresh.occupationSkills,
+    occupationSkills: (loaded.occupationSkills || fresh.occupationSkills).filter(s=>!EARNED_SKILLS.includes(s)),
     background: Object.assign({}, fresh.background, loaded.background||{}),
     equipment: Object.assign({}, fresh.equipment, loaded.equipment||{}),
     customFormula: Object.assign({}, fresh.customFormula, loaded.customFormula||{}),
     status: Object.assign({}, fresh.status, loaded.status||{}),
+    tracker: Object.assign({}, fresh.tracker, loaded.tracker||{}, {log: (loaded.tracker&&loaded.tracker.log)||[]}),
     weapons: (loaded.weapons && loaded.weapons.length) ? loaded.weapons : fresh.weapons,
     fellowInvestigators: (loaded.fellowInvestigators && loaded.fellowInvestigators.length===6) ? loaded.fellowInvestigators : fresh.fellowInvestigators,
+    customSkills: (loaded.customSkills || fresh.customSkills).map(cs=>Object.assign({id: cs.id!=null?cs.id:(customSkillIdCounter++), category:cs.category||"Science", spec:cs.spec||"", base:cs.base||1, spentOcc:cs.spentOcc||0, spentPers:cs.spentPers||0, improvement:cs.improvement||0, isOccupationSkill: !!cs.isOccupationSkill, usedThisSession: !!cs.usedThisSession}, {})),
   }) : fresh;
 }
 function saveState(){
@@ -462,7 +496,7 @@ function calcDerived(){
   const c = state.chars;
   const hp = Math.floor(((c.CON||0)+(c.SIZ||0))/10);
   const mp = Math.floor((c.POW||0)/5);
-  const sanMax = 99 - (state.skills["Cthulhu Mythos"]||0);
+  const sanMax = 99 - skillTotal("Cthulhu Mythos", 0);
   const san = state.sanStart!=null ? state.sanStart : (c.POW||0);
   const dbBuild = calcDB((c.STR||0)+(c.SIZ||0));
   const mov = calcMove(c.STR||0, c.DEX||0, c.SIZ||0, state.age);
@@ -478,6 +512,7 @@ const TABS = [
   {id:"background", label:"Background"},
   {id:"equipment", label:"Equipment"},
   {id:"sheet", label:"Case File Sheet"},
+  {id:"tracker", label:"Status Tracker"},
   {id:"improve", label:"Field Advancement"},
 ];
 let activeTab = "chars";
@@ -499,6 +534,7 @@ function renderContent(){
   if(activeTab==="background") el.innerHTML = backgroundTemplate();
   if(activeTab==="equipment") el.innerHTML = equipmentTemplate();
   if(activeTab==="sheet") el.innerHTML = sheetTemplate();
+  if(activeTab==="tracker") el.innerHTML = trackerTemplate();
   if(activeTab==="improve") el.innerHTML = improveTemplate();
   attachHandlers();
 }
@@ -565,8 +601,10 @@ function charsTemplate(){
   </div>
 
   ${state.method==="quickfire" ? `
-   
-
+    <div class="hint" style="margin-bottom:4px;">Step A — pick the characteristic you'll roll normally instead of assigning an array value:</div>
+    <select data-action="set-leftout" style="max-width:260px; margin-bottom:14px;">
+      <option value="">— choose the one to roll normally —</option>
+      ${CHAR_KEYS.map(k=>`<option value="${k}" ${state.leftoutChar===k?"selected":""}>${k} — ${CHAR_LABELS[k]}</option>`).join("")}
     </select>
     <div class="hint">Step B — assign the remaining array values (each may be used once; there are two 50s and two 60s):</div>
     <div class="pool-values">${poolHtml}</div>
@@ -677,10 +715,10 @@ function occupationTemplate(){
   </div>
 
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:26px; border-top:1px solid var(--brass); padding-top:14px;">Occupation Skills</h3>
-  <p class="hint">Pick the skills this occupation trains — most occupations list around eight. Only these (plus Credit Rating, which is always included) can be raised with Occupation Points; Personal Interest Points can go anywhere.</p>
-  <div class="small" style="margin-bottom:10px;">Selected: <strong>${state.occupationSkills.length}</strong> (typical target: 8)</div>
+  <p class="hint">Pick the skills this occupation trains — most occupations list around eight. Only these (plus Credit Rating, which is always included) can be raised with Occupation Points; Personal Interest Points can go anywhere. Cthulhu Mythos and Hypnosis aren't listed here — they're earned through play, not bought with build points.</p>
+  <div class="small" style="margin-bottom:10px;">Selected: <strong>${state.occupationSkills.length + state.customSkills.filter(cs=>cs.isOccupationSkill).length}</strong> (typical target: 8)</div>
   <div class="two-col-list">
-    ${SKILLS.map(([name])=>{
+    ${SKILLS.filter(([name])=>!EARNED_SKILLS.includes(name)).map(([name])=>{
       const checked = state.occupationSkills.includes(name) ? "checked" : "";
       const locked = name==="Credit Rating" ? "disabled" : "";
       return `<div class="checkbox-row">
@@ -688,6 +726,10 @@ function occupationTemplate(){
         <span>${name}${name==="Credit Rating" ? ' <span class="small">(always included)</span>' : ""}</span>
       </div>`;
     }).join("")}
+    ${state.customSkills.map(cs=>`<div class="checkbox-row">
+      <input type="checkbox" data-action="toggle-occskill-custom" data-id="${cs.id}" ${cs.isOccupationSkill?"checked":""}>
+      <span>${customSkillName(cs)}</span>
+    </div>`).join("")}
   </div>
   `;
 }
@@ -702,9 +744,14 @@ function skillBase(name, base){
 function skillTotal(name, base){
   return skillBase(name, base) + (state.skillSpentOcc[name]||0) + (state.skillSpentPers[name]||0) + (state.skillImprovement[name]||0);
 }
+function customSkillName(cs){ return `${cs.category} (${cs.spec||"—"})`; }
+function customSkillTotal(cs){ return (cs.base||0) + (cs.spentOcc||0) + (cs.spentPers||0) + (cs.improvement||0); }
+function newCustomSkill(category){
+  return { id: customSkillIdCounter++, category, spec:"", base: CATEGORY_DEFAULTS[category]||1, spentOcc:0, spentPers:0, improvement:0, isOccupationSkill:false, usedThisSession:false };
+}
 function skillsTemplate(){
-  const spentOccTotal = Object.values(state.skillSpentOcc).reduce((a,b)=>a+b,0);
-  const spentPersTotal = Object.values(state.skillSpentPers).reduce((a,b)=>a+b,0);
+  const spentOccTotal = Object.values(state.skillSpentOcc).reduce((a,b)=>a+b,0) + state.customSkills.reduce((a,cs)=>a+(cs.spentOcc||0),0);
+  const spentPersTotal = Object.values(state.skillSpentPers).reduce((a,b)=>a+b,0) + state.customSkills.reduce((a,cs)=>a+(cs.spentPers||0),0);
   const occPts = state.skillPoints.occupation;
   const persPts = state.skillPoints.personal;
   const remainOcc = occPts - spentOccTotal;
@@ -717,25 +764,49 @@ function skillsTemplate(){
     const improved = state.skillImprovement[name]||0;
     const total = baseVal + occSpent + persSpent + improved;
     const isOccSkill = state.occupationSkills.includes(name);
-    const canAddOcc = isOccSkill && remainOcc>=5;
-    const canSubOcc = occSpent>=5;
-    const canAddPers = remainPers>=5;
-    const canSubPers = persSpent>=5;
+    const isEarned = EARNED_SKILLS.includes(name);
+    const canAddOcc = isOccSkill && remainOcc>=5 && !isEarned;
+    const canSubOcc = occSpent>=5 && !isEarned;
+    const canAddPers = remainPers>=5 && !isEarned;
+    const canSubPers = persSpent>=5 && !isEarned;
     return `<tr>
-      <td class="skill-name">${name}${isOccSkill?' <span class="small">★</span>':''}</td>
+      <td class="skill-name">${name}${isOccSkill?' <span class="small">★</span>':''}${isEarned?' <span class="small">(earned only)</span>':''}</td>
       <td style="text-align:center;">${baseVal}</td>
       <td style="text-align:center;">
         <button class="ghost step-btn" data-action="occ-skill-adj" data-skill="${name}" data-dir="-1" ${canSubOcc?"":"disabled"}>−5</button>
         <span style="display:inline-block; min-width:26px; text-align:center;">${occSpent}</span>
-        <button class="ghost step-btn" data-action="occ-skill-adj" data-skill="${name}" data-dir="1" ${canAddOcc?"":"disabled"} title="${isOccSkill?'':'Not an occupation skill'}">+5</button>
+        <button class="ghost step-btn" data-action="occ-skill-adj" data-skill="${name}" data-dir="1" ${canAddOcc?"":"disabled"} title="${isEarned?'Earned only — not purchasable':(isOccSkill?'':'Not an occupation skill')}">+5</button>
       </td>
       <td style="text-align:center;">
         <button class="ghost step-btn" data-action="pers-skill-adj" data-skill="${name}" data-dir="-1" ${canSubPers?"":"disabled"}>−5</button>
         <span style="display:inline-block; min-width:26px; text-align:center;">${persSpent}</span>
-        <button class="ghost step-btn" data-action="pers-skill-adj" data-skill="${name}" data-dir="1" ${canAddPers?"":"disabled"}>+5</button>
+        <button class="ghost step-btn" data-action="pers-skill-adj" data-skill="${name}" data-dir="1" ${canAddPers?"":"disabled"} title="${isEarned?'Earned only — not purchasable':''}">+5</button>
       </td>
       <td style="text-align:center;">${improved||"—"}</td>
       <td style="text-align:center; font-weight:700; color:var(--wax-dark);">${total}</td>
+    </tr>`;
+  }).join("");
+
+  const customRows = state.customSkills.map(cs=>{
+    const canAddOcc = cs.isOccupationSkill && remainOcc>=5;
+    const canSubOcc = (cs.spentOcc||0)>=5;
+    const canAddPers = remainPers>=5;
+    const canSubPers = (cs.spentPers||0)>=5;
+    return `<tr>
+      <td class="skill-name">${customSkillName(cs)}${cs.isOccupationSkill?' <span class="small">★</span>':''}</td>
+      <td style="text-align:center;">${cs.base||0}</td>
+      <td style="text-align:center;">
+        <button class="ghost step-btn" data-action="occ-customskill-adj" data-id="${cs.id}" data-dir="-1" ${canSubOcc?"":"disabled"}>−5</button>
+        <span style="display:inline-block; min-width:26px; text-align:center;">${cs.spentOcc||0}</span>
+        <button class="ghost step-btn" data-action="occ-customskill-adj" data-id="${cs.id}" data-dir="1" ${canAddOcc?"":"disabled"}>+5</button>
+      </td>
+      <td style="text-align:center;">
+        <button class="ghost step-btn" data-action="pers-customskill-adj" data-id="${cs.id}" data-dir="-1" ${canSubPers?"":"disabled"}>−5</button>
+        <span style="display:inline-block; min-width:26px; text-align:center;">${cs.spentPers||0}</span>
+        <button class="ghost step-btn" data-action="pers-customskill-adj" data-id="${cs.id}" data-dir="1" ${canAddPers?"":"disabled"}>+5</button>
+      </td>
+      <td style="text-align:center;">${cs.improvement||"—"}</td>
+      <td style="text-align:center; font-weight:700; color:var(--wax-dark);">${customSkillTotal(cs)}</td>
     </tr>`;
   }).join("");
 
@@ -750,7 +821,7 @@ function skillsTemplate(){
 
   <table>
     <thead><tr><th>Skill</th><th>Base</th><th>Occupation Pts</th><th>Personal Pts</th><th>Improved</th><th>Total %</th></tr></thead>
-    <tbody>${rows}</tbody>
+    <tbody>${rows}${customRows}</tbody>
   </table>
   `;
 }
@@ -800,6 +871,29 @@ function backgroundTemplate(){
         <textarea data-action="set-bg" data-key="${key}" placeholder="${ph}">${b[key]||""}</textarea>
       </div>
     `).join("")}
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:26px; border-top:1px solid var(--brass); padding-top:14px;">Specializations</h3>
+  <p class="hint">Some skills need a named specialty — which sciences, which languages, which fighting style or weapon. Add as many as apply; each becomes its own skill you can raise on the Skills tab.</p>
+  <div class="grid grid-2">
+    ${CATEGORIES.map(cat=>{
+      const entries = state.customSkills.filter(cs=>cs.category===cat);
+      const labelMap = {Science:"Science (e.g. Biology, Chemistry)", Language:"Languages (e.g. French, Latin)", Survival:"Survival (e.g. Desert, Arctic)", Fighting:"Fighting Style / Weapon (e.g. Sword, Spear)", Firearms:"Firearms / Weapon (e.g. Machine Gun, Bow)"};
+      return `
+      <div style="border:1px solid rgba(30,25,17,0.25); padding:10px;">
+        <label>${labelMap[cat]}</label>
+        <div style="margin:8px 0;">
+          ${entries.map(cs=>`
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+              <input type="text" data-action="set-customskill-spec" data-id="${cs.id}" value="${cs.spec}" placeholder="Name..." style="flex:1;">
+              <input type="number" min="0" max="99" data-action="set-customskill-base" data-id="${cs.id}" value="${cs.base}" style="width:56px;" title="Starting %">
+              <button class="ghost" data-action="remove-customskill" data-id="${cs.id}">✕</button>
+            </div>
+          `).join("") || `<div class="small">None added yet.</div>`}
+        </div>
+        <button class="ghost" data-action="add-customskill" data-category="${cat}">+ Add ${cat}</button>
+      </div>`;
+    }).join("")}
   </div>
 
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:26px; border-top:1px solid var(--brass); padding-top:14px;">Fellow Investigators</h3>
@@ -885,22 +979,43 @@ function equipmentTemplate(){
 /* ============================ CASE FILE SHEET TAB ============================ */
 function sheetTemplate(){
   const d = calcDerived();
+  ensureTrackerInit();
   const c = state.chars;
   const b = state.background;
   const st = state.status;
   const e = state.equipment;
   const sl = spendingLevel(Number(e.creditRating)||0);
 
-  const charRows = CHAR_KEYS.map(k=>{
-    const v = c[k]||0; const hf = halfFifth(v);
-    return `<tr><td class="skill-name">${k}</td><td style="text-align:center;">${v||"—"}</td><td style="text-align:center;">${v?hf.half:"—"}</td><td style="text-align:center;">${v?hf.fifth:"—"}</td></tr>`;
-  }).join("");
+  const charBox = (key)=>{
+    const v = c[key]||0; const hf = halfFifth(v);
+    return `<div class="stat-box">
+      <div class="stat-top"><span class="stat-name">${key}</span><span class="stat-total">${v||"—"}</span></div>
+      <div class="stat-sub"><div class="stat-sub-box">${v?hf.half:"—"}</div><div class="stat-sub-box">${v?hf.fifth:"—"}</div></div>
+      <div class="stat-sub"><div class="stat-sub-label">Half</div><div class="stat-sub-label">Fifth</div></div>
+    </div>`;
+  };
+  const derivedBox = (label, val)=>`<div class="stat-box">
+      <div class="stat-top"><span class="stat-name">${label}</span><span class="stat-total">${val}</span></div>
+    </div>`;
 
-  const skillRows = SKILLS.map(([name,base])=>{
+  const skillLines = SKILLS.map(([name,base])=>{
     const total = skillTotal(name, base);
     const hf = halfFifth(total);
-    const star = state.occupationSkills.includes(name) ? "★ " : "";
-    return `<tr><td class="skill-name">${star}${name}</td><td style="text-align:center;">${total}</td><td style="text-align:center;">${hf.half}</td><td style="text-align:center;">${hf.fifth}</td></tr>`;
+    const checked = state.occupationSkills.includes(name) ? "checked" : "";
+    return `<div class="skill-line">
+      <input type="checkbox" disabled ${checked}>
+      <span class="name">${name} (${skillBase(name,base)}%)</span>
+      <div class="skill-boxes"><div class="skill-box">${total}</div><div class="skill-box">${hf.half}</div><div class="skill-box">${hf.fifth}</div></div>
+    </div>`;
+  }).join("");
+  const customSkillLines = state.customSkills.map(cs=>{
+    const total = customSkillTotal(cs);
+    const hf = halfFifth(total);
+    return `<div class="skill-line">
+      <input type="checkbox" disabled ${cs.isOccupationSkill?"checked":""}>
+      <span class="name">${customSkillName(cs)} (${cs.base}%)</span>
+      <div class="skill-boxes"><div class="skill-box">${total}</div><div class="skill-box">${hf.half}</div><div class="skill-box">${hf.fifth}</div></div>
+    </div>`;
   }).join("");
 
   const weaponRows = state.weapons.map(w=>`<tr><td>${w.name||"—"}</td><td>${w.skill||"—"}</td><td>${w.damage||"—"}</td><td>${w.attacks||"—"}</td><td>${w.range||"—"}</td><td>${w.ammo||"—"}</td><td>${w.malf||"—"}</td></tr>`).join("");
@@ -914,6 +1029,7 @@ function sheetTemplate(){
   <div class="section-title">Case File Sheet <span class="stamp">Summary</span></div>
   <p class="hint">A print-ready view of the finished investigator, laid out like a standard 1920s-era sheet. Use your browser's print/save-as-PDF for a physical copy.</p>
 
+  <div class="print-page">
   <div class="grid grid-3" style="margin-bottom:16px;">
     <div><strong>Name:</strong> ${state.name||"—"}</div>
     <div><strong>Occupation:</strong> ${state.occupation}</div>
@@ -924,16 +1040,11 @@ function sheetTemplate(){
   </div>
 
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Characteristics</h3>
-  <table style="margin-bottom:14px;">
-    <thead><tr><th>Characteristic</th><th>Regular</th><th>Half</th><th>Fifth</th></tr></thead>
-    <tbody>${charRows}</tbody>
-  </table>
-
-  <div class="grid grid-4" style="margin-bottom:8px;">
-    <div class="derived-card"><div class="val">${d.hp}</div><div class="lbl">Hit Points (max)</div></div>
-    <div class="derived-card"><div class="val">${d.mp}</div><div class="lbl">Magic Points (max)</div></div>
-    <div class="derived-card"><div class="val">${state.luck||"—"}</div><div class="lbl">Luck (starting)</div></div>
-    <div class="derived-card"><div class="val">${d.san} / ${d.sanMax}</div><div class="lbl">Sanity (start / max)</div></div>
+  <div class="stat-grid">
+    ${charBox("STR")} ${charBox("SIZ")} ${derivedBox("Hit Points", `${state.tracker.currentHP} / ${d.hp}`)}
+    ${charBox("CON")} ${charBox("POW")} ${derivedBox("Magic Points", `${state.tracker.currentMP} / ${d.mp}`)}
+    ${charBox("DEX")} ${charBox("APP")} ${derivedBox("Luck", state.luck||"—")}
+    ${charBox("INT")} ${charBox("EDU")} ${derivedBox("Sanity", `${state.tracker.currentSAN} / ${d.sanMax}`)}
   </div>
 
   <div class="two-col-list" style="margin:12px 0 18px;">
@@ -944,11 +1055,9 @@ function sheetTemplate(){
     <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="dying" ${st.dying?"checked":""}> Dying</div>
   </div>
 
-  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Skills <span class="small">(★ = occupation skill)</span></h3>
-  <table style="margin-bottom:18px;">
-    <thead><tr><th>Skill</th><th>Regular</th><th>Half</th><th>Fifth</th></tr></thead>
-    <tbody>${skillRows}</tbody>
-  </table>
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Skills <span class="small">(checked = occupation skill)</span></h3>
+  <div class="skill-box-header"><span>Reg</span><span>Half</span><span>Fifth</span></div>
+  <div class="skill-block" style="margin-bottom:18px;">${skillLines}${customSkillLines}</div>
 
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Combat</h3>
   <table style="margin-bottom:6px;">
@@ -961,7 +1070,9 @@ function sheetTemplate(){
     <div class="derived-card"><div class="val">${halfFifth(getChar("DEX")).half}</div><div class="lbl">Dodge</div></div>
     <div class="derived-card"><div class="val">${d.db}</div><div class="lbl">Damage Bonus</div></div>
   </div>
+  </div>
 
+  <div class="print-page">
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">My Story</h3>
   <p style="white-space:pre-wrap;">${b.story||"—"}</p>
 
@@ -988,12 +1099,111 @@ function sheetTemplate(){
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark);">Quick Reference</h3>
   <p class="small">Degrees of success on a skill or characteristic roll, from best to worst: a roll of 01 is a Critical success; rolling at or under a fifth of the skill is an Extreme success; at or under half is a Hard success; at or under the full skill is a Regular success; anything higher is a Fail; 96–100 (and always 100 if the skill is under 50) is a Fumble. Pushing a roll means trying again with a worse consequence on failure — combat and Sanity rolls can't be pushed.</p>
   <p class="small">First Aid restores 1 HP once per wound; Medicine restores 1D3 HP. A Major Wound is losing half or more of max HP in a single blow. Hitting 0 HP with a Major Wound means Dying; hitting 0 HP without one means Unconscious. Natural healing is 1 HP per day without a Major Wound, or a weekly healing roll with one.</p>
+  </div>
 
-  <div class="footer-actions">
+  <div class="footer-actions no-print">
     <button data-action="print-sheet">Print / Save as PDF</button>
   </div>
   `;
 }
+
+/* ============================ STATUS TRACKER TAB ============================ */
+function ensureTrackerInit(){
+  const d = calcDerived();
+  const t = state.tracker;
+  if(t.currentHP===null) t.currentHP = d.hp;
+  if(t.currentMP===null) t.currentMP = d.mp;
+  if(t.currentSAN===null) t.currentSAN = d.san;
+  // clamp to current maxes in case characteristics changed since
+  t.currentHP = Math.max(0, Math.min(t.currentHP, d.hp));
+  t.currentMP = Math.max(0, Math.min(t.currentMP, d.mp));
+  t.currentSAN = Math.max(0, Math.min(t.currentSAN, d.sanMax));
+  return d;
+}
+function trackerLog(text){
+  state.tracker.log.push(text);
+  if(state.tracker.log.length>50) state.tracker.log.shift();
+}
+function trackerTemplate(){
+  const d = ensureTrackerInit();
+  const t = state.tracker;
+  const st = state.status;
+
+  const bar = (cur,max)=>{
+    const pct = max>0 ? Math.max(0,Math.min(100,(cur/max)*100)) : 0;
+    return `<div style="height:8px; background:rgba(30,25,17,0.15); border:1px solid rgba(30,25,17,0.3);"><div style="height:100%; width:${pct}%; background:var(--wax);"></div></div>`;
+  };
+
+  const log = state.tracker.log.slice().reverse().map(l=>`<div>${l}</div>`).join("") || `<div class="small">No events logged yet.</div>`;
+
+  return `
+  <div class="section-title">Status Tracker <span class="stamp">In Play</span></div>
+  <p class="hint">Track damage, Sanity loss, and Magic Point spending as the session runs. Hit Points and Sanity apply the standard rules automatically — Major Wound, Unconscious, Dying, and Indefinite Insanity get checked for you when they're triggered.</p>
+
+  <div class="grid grid-3">
+    <div class="derived-card" style="text-align:left; padding:14px;">
+      <div class="lbl" style="margin-bottom:6px;">Hit Points</div>
+      <div class="val" style="margin-bottom:6px;">${t.currentHP} / ${d.hp}</div>
+      ${bar(t.currentHP, d.hp)}
+      <div class="grid grid-2" style="margin-top:10px;">
+        <div class="field"><label>Amount</label><input type="number" min="0" id="hpAmount" value="1"></div>
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <button data-action="hp-damage">Damage</button>
+          <button class="ghost" data-action="hp-heal">Heal</button>
+        </div>
+      </div>
+      <div class="footer-actions" style="justify-content:flex-start; margin-top:8px;">
+        <button class="ghost" data-action="hp-firstaid">First Aid (+1)</button>
+        <button class="ghost" data-action="hp-medicine">Medicine (+1D3)</button>
+        <button class="ghost" data-action="hp-full">Full Rest</button>
+      </div>
+    </div>
+
+    <div class="derived-card" style="text-align:left; padding:14px;">
+      <div class="lbl" style="margin-bottom:6px;">Magic Points</div>
+      <div class="val" style="margin-bottom:6px;">${t.currentMP} / ${d.mp}</div>
+      ${bar(t.currentMP, d.mp)}
+      <div class="grid grid-2" style="margin-top:10px;">
+        <div class="field"><label>Amount</label><input type="number" min="0" id="mpAmount" value="1"></div>
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <button data-action="mp-spend">Spend</button>
+          <button class="ghost" data-action="mp-restore">Restore</button>
+        </div>
+      </div>
+      <div class="footer-actions" style="justify-content:flex-start; margin-top:8px;">
+        <button class="ghost" data-action="mp-full">Full Rest</button>
+      </div>
+    </div>
+
+    <div class="derived-card" style="text-align:left; padding:14px;">
+      <div class="lbl" style="margin-bottom:6px;">Sanity</div>
+      <div class="val" style="margin-bottom:6px;">${t.currentSAN} / ${d.sanMax}</div>
+      ${bar(t.currentSAN, d.sanMax)}
+      <div class="grid grid-2" style="margin-top:10px;">
+        <div class="field"><label>Amount</label><input type="number" min="0" id="sanAmount" value="1"></div>
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <button data-action="san-loss">Lose</button>
+          <button class="ghost" data-action="san-restore">Restore</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:22px;">Status</h3>
+  <div class="two-col-list" style="margin-bottom:16px;">
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="tempInsanity" ${st.tempInsanity?"checked":""}> Temporary Insanity</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="indefiniteInsanity" ${st.indefiniteInsanity?"checked":""}> Indefinite Insanity</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="majorWound" ${st.majorWound?"checked":""}> Major Wound</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="unconscious" ${st.unconscious?"checked":""}> Unconscious</div>
+    <div class="checkbox-row"><input type="checkbox" data-action="set-status" data-key="dying" ${st.dying?"checked":""}> Dying</div>
+  </div>
+  <p class="small">Major Wound is flagged automatically on any single hit of half max HP or more. Reaching 0 HP sets Dying (with a Major Wound) or Unconscious (without). Reaching 0 Sanity sets Indefinite Insanity. Losing 5+ Sanity in one go calls for a Temporary Insanity roll — tick the box yourself if it hits.</p>
+
+  <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:22px;">Event Log</h3>
+  <div class="log">${log}</div>
+  `;
+}
+
 
 /* ============================ IMPROVEMENT TAB ============================ */
 function improveTemplate(){
@@ -1006,16 +1216,23 @@ function improveTemplate(){
       <span>${name} <span class="small">(${total}%)</span></span>
     </div>`;
   }).join("");
+  const customChecks = state.customSkills.map(cs=>{
+    const checked = cs.usedThisSession ? "checked" : "";
+    return `<div class="checkbox-row">
+      <input type="checkbox" data-action="toggle-used-custom" data-id="${cs.id}" ${checked}>
+      <span>${customSkillName(cs)} <span class="small">(${customSkillTotal(cs)}%)</span></span>
+    </div>`;
+  }).join("");
 
   const log = state.improvementLog.slice().reverse().map(l=>`<div class="${l.success?'success':'fail'}">${l.text}</div>`).join("") || `<div class="small">No improvement rolls yet this file.</div>`;
 
-  const mythos = state.skills["Cthulhu Mythos"]||0;
+  const mythos = skillTotal("Cthulhu Mythos", 0);
 
   return `
   <div class="section-title">Field Advancement <span class="stamp">Page 94</span></div>
   <p class="hint">After a session, tick every skill the investigator successfully used at least once. Run checks to roll 1D100 against the current value for each — a roll <em>higher</em> than the current skill grants +1D10 percentage points (capped at 99). Cthulhu Mythos and Credit Rating never improve this way.</p>
 
-  <div class="two-col-list" style="margin-bottom:16px;">${checks}</div>
+  <div class="two-col-list" style="margin-bottom:16px;">${checks}${customChecks}</div>
 
   <div class="footer-actions" style="justify-content:flex-start;">
     <button data-action="run-improvement">Run Improvement Checks</button>
@@ -1026,12 +1243,10 @@ function improveTemplate(){
   <div class="log">${log}</div>
 
   <h3 style="font-family:'Cinzel',serif; color:var(--wax-dark); margin-top:22px;">Cthulhu Mythos &amp; Sanity</h3>
-  <p class="small">Mythos only rises through tomes, spells, and exposure to the truth — never through ordinary use. Raising it lowers Max Sanity to 99 − Mythos.</p>
+  <p class="small">Cthulhu Mythos starts at 0% and can't be bought with build points — it only rises when the Keeper says the investigator has genuinely gained it (a tome, a spell, direct exposure to the truth). When that happens, tick it in the list above like any other skill and run the check; a success adds the usual 1D10. Raising it lowers Max Sanity to 99 − Mythos.</p>
   <div class="grid grid-2" style="max-width:420px;">
-    <div class="field"><label>Cthulhu Mythos %</label>
-      <input type="number" min="0" max="99" data-action="set-mythos" value="${mythos}">
-    </div>
-    <div class="derived-card"><div class="val">${99-mythos}</div><div class="lbl">New Max Sanity</div></div>
+    <div class="derived-card"><div class="val">${mythos}%</div><div class="lbl">Current Cthulhu Mythos</div></div>
+    <div class="derived-card"><div class="val">${99-mythos}</div><div class="lbl">Current Max Sanity</div></div>
   </div>
   `;
 }
@@ -1122,12 +1337,18 @@ function attachHandlers(){
     else { state.occupationSkills = state.occupationSkills.filter(s=>s!==name); }
     saveState(); renderContent();
   }));
+  root.querySelectorAll("[data-action='toggle-occskill-custom']").forEach(cb=>cb.addEventListener("change", e=>{
+    const cs = state.customSkills.find(c=>c.id===Number(cb.dataset.id));
+    if(cs) cs.isOccupationSkill = e.target.checked;
+    saveState(); renderContent();
+  }));
 
   // Skills tab
   root.querySelectorAll("[data-action='occ-skill-adj']").forEach(b=>b.addEventListener("click", ()=>{
     const name = b.dataset.skill;
+    if(EARNED_SKILLS.includes(name)) return;
     const dir = Number(b.dataset.dir);
-    const spentTotal = Object.values(state.skillSpentOcc).reduce((a,c)=>a+c,0);
+    const spentTotal = Object.values(state.skillSpentOcc).reduce((a,c)=>a+c,0) + state.customSkills.reduce((a,cs)=>a+(cs.spentOcc||0),0);
     const remain = state.skillPoints.occupation - spentTotal;
     const current = state.skillSpentOcc[name]||0;
     if(dir>0 && state.occupationSkills.includes(name) && remain>=5){ state.skillSpentOcc[name] = current+5; }
@@ -1136,12 +1357,33 @@ function attachHandlers(){
   }));
   root.querySelectorAll("[data-action='pers-skill-adj']").forEach(b=>b.addEventListener("click", ()=>{
     const name = b.dataset.skill;
+    if(EARNED_SKILLS.includes(name)) return;
     const dir = Number(b.dataset.dir);
-    const spentTotal = Object.values(state.skillSpentPers).reduce((a,c)=>a+c,0);
+    const spentTotal = Object.values(state.skillSpentPers).reduce((a,c)=>a+c,0) + state.customSkills.reduce((a,cs)=>a+(cs.spentPers||0),0);
     const remain = state.skillPoints.personal - spentTotal;
     const current = state.skillSpentPers[name]||0;
     if(dir>0 && remain>=5){ state.skillSpentPers[name] = current+5; }
     if(dir<0 && current>=5){ state.skillSpentPers[name] = current-5; }
+    saveState(); renderContent();
+  }));
+  root.querySelectorAll("[data-action='occ-customskill-adj']").forEach(b=>b.addEventListener("click", ()=>{
+    const cs = state.customSkills.find(c=>c.id===Number(b.dataset.id));
+    if(!cs) return;
+    const dir = Number(b.dataset.dir);
+    const spentTotal = Object.values(state.skillSpentOcc).reduce((a,c)=>a+c,0) + state.customSkills.reduce((a,c)=>a+(c.spentOcc||0),0);
+    const remain = state.skillPoints.occupation - spentTotal;
+    if(dir>0 && cs.isOccupationSkill && remain>=5){ cs.spentOcc = (cs.spentOcc||0)+5; }
+    if(dir<0 && (cs.spentOcc||0)>=5){ cs.spentOcc -= 5; }
+    saveState(); renderContent();
+  }));
+  root.querySelectorAll("[data-action='pers-customskill-adj']").forEach(b=>b.addEventListener("click", ()=>{
+    const cs = state.customSkills.find(c=>c.id===Number(b.dataset.id));
+    if(!cs) return;
+    const dir = Number(b.dataset.dir);
+    const spentTotal = Object.values(state.skillSpentPers).reduce((a,c)=>a+c,0) + state.customSkills.reduce((a,c)=>a+(c.spentPers||0),0);
+    const remain = state.skillPoints.personal - spentTotal;
+    if(dir>0 && remain>=5){ cs.spentPers = (cs.spentPers||0)+5; }
+    if(dir<0 && (cs.spentPers||0)>=5){ cs.spentPers -= 5; }
     saveState(); renderContent();
   }));
 
@@ -1154,6 +1396,24 @@ function attachHandlers(){
     const idx = Number(inp.dataset.idx);
     state.fellowInvestigators[idx][inp.dataset.key] = e.target.value;
     saveState();
+  }));
+  root.querySelectorAll("[data-action='add-customskill']").forEach(b=>b.addEventListener("click", ()=>{
+    state.customSkills.push(newCustomSkill(b.dataset.category));
+    saveState(); renderContent();
+  }));
+  root.querySelectorAll("[data-action='remove-customskill']").forEach(b=>b.addEventListener("click", ()=>{
+    state.customSkills = state.customSkills.filter(cs=>cs.id!==Number(b.dataset.id));
+    saveState(); renderContent();
+  }));
+  root.querySelectorAll("[data-action='set-customskill-spec']").forEach(inp=>inp.addEventListener("input", e=>{
+    const cs = state.customSkills.find(c=>c.id===Number(inp.dataset.id));
+    if(cs) cs.spec = e.target.value;
+    saveState();
+  }));
+  root.querySelectorAll("[data-action='set-customskill-base']").forEach(inp=>inp.addEventListener("input", e=>{
+    const cs = state.customSkills.find(c=>c.id===Number(inp.dataset.id));
+    if(cs) cs.base = Number(e.target.value)||0;
+    saveState(); renderContent();
   }));
 
   // Equipment tab
@@ -1185,18 +1445,126 @@ function attachHandlers(){
   const printBtn = root.querySelector("[data-action='print-sheet']");
   if(printBtn) printBtn.addEventListener("click", ()=>{ buildPrintSheet(); window.print(); });
 
+  // Status Tracker tab
+  const getAmt = (id)=>{ const el = root.querySelector("#"+id); return el ? Math.max(0, Number(el.value)||0) : 0; };
+
+  const hpDamageBtn = root.querySelector("[data-action='hp-damage']");
+  if(hpDamageBtn) hpDamageBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const amt = getAmt("hpAmount");
+    if(amt<=0) return;
+    const t = state.tracker;
+    t.currentHP = Math.max(0, t.currentHP - amt);
+    if(amt >= Math.ceil(d.hp/2)){ state.status.majorWound = true; }
+    if(t.currentHP<=0){ if(state.status.majorWound){ state.status.dying = true; } else { state.status.unconscious = true; } }
+    trackerLog(`Took ${amt} damage — HP now ${t.currentHP}/${d.hp}${amt>=Math.ceil(d.hp/2)?" (Major Wound)":""}`);
+    saveState(); renderContent();
+  });
+  const hpHealBtn = root.querySelector("[data-action='hp-heal']");
+  if(hpHealBtn) hpHealBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const amt = getAmt("hpAmount");
+    if(amt<=0) return;
+    const t = state.tracker;
+    t.currentHP = Math.min(d.hp, t.currentHP + amt);
+    if(t.currentHP>0){ state.status.unconscious = false; state.status.dying = false; }
+    trackerLog(`Healed ${amt} HP — HP now ${t.currentHP}/${d.hp}`);
+    saveState(); renderContent();
+  });
+  const hpFirstAidBtn = root.querySelector("[data-action='hp-firstaid']");
+  if(hpFirstAidBtn) hpFirstAidBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const t = state.tracker;
+    t.currentHP = Math.min(d.hp, t.currentHP + 1);
+    if(t.currentHP>0){ state.status.unconscious = false; state.status.dying = false; }
+    trackerLog(`First Aid — healed 1 HP, now ${t.currentHP}/${d.hp}`);
+    saveState(); renderContent();
+  });
+  const hpMedicineBtn = root.querySelector("[data-action='hp-medicine']");
+  if(hpMedicineBtn) hpMedicineBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const t = state.tracker;
+    const gain = rollND(1,3);
+    t.currentHP = Math.min(d.hp, t.currentHP + gain);
+    if(t.currentHP>0){ state.status.unconscious = false; state.status.dying = false; }
+    trackerLog(`Medicine — healed ${gain} HP (1D3), now ${t.currentHP}/${d.hp}`);
+    saveState(); renderContent();
+  });
+  const hpFullBtn = root.querySelector("[data-action='hp-full']");
+  if(hpFullBtn) hpFullBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    state.tracker.currentHP = d.hp;
+    state.status.unconscious = false; state.status.dying = false;
+    trackerLog(`Full rest — HP restored to ${d.hp}/${d.hp}`);
+    saveState(); renderContent();
+  });
+
+  const mpSpendBtn = root.querySelector("[data-action='mp-spend']");
+  if(mpSpendBtn) mpSpendBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const amt = getAmt("mpAmount");
+    if(amt<=0) return;
+    state.tracker.currentMP = Math.max(0, state.tracker.currentMP - amt);
+    trackerLog(`Spent ${amt} MP — MP now ${state.tracker.currentMP}/${d.mp}`);
+    saveState(); renderContent();
+  });
+  const mpRestoreBtn = root.querySelector("[data-action='mp-restore']");
+  if(mpRestoreBtn) mpRestoreBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const amt = getAmt("mpAmount");
+    if(amt<=0) return;
+    state.tracker.currentMP = Math.min(d.mp, state.tracker.currentMP + amt);
+    trackerLog(`Restored ${amt} MP — MP now ${state.tracker.currentMP}/${d.mp}`);
+    saveState(); renderContent();
+  });
+  const mpFullBtn = root.querySelector("[data-action='mp-full']");
+  if(mpFullBtn) mpFullBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    state.tracker.currentMP = d.mp;
+    trackerLog(`Full rest — MP restored to ${d.mp}/${d.mp}`);
+    saveState(); renderContent();
+  });
+
+  const sanLossBtn = root.querySelector("[data-action='san-loss']");
+  if(sanLossBtn) sanLossBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const amt = getAmt("sanAmount");
+    if(amt<=0) return;
+    const t = state.tracker;
+    t.currentSAN = Math.max(0, t.currentSAN - amt);
+    let note = "";
+    if(amt>=5){ note = " — 5+ lost in one go, roll for Temporary Insanity"; }
+    if(t.currentSAN<=0){ state.status.indefiniteInsanity = true; note += " — Sanity hit 0, Indefinite Insanity"; }
+    trackerLog(`Lost ${amt} Sanity — SAN now ${t.currentSAN}/${d.sanMax}${note}`);
+    saveState(); renderContent();
+    if(amt>=5) alert("That's a loss of 5 or more Sanity in one go — the rules call for a Temporary Insanity roll here. Tick the box below if it hits.");
+  });
+  const sanRestoreBtn = root.querySelector("[data-action='san-restore']");
+  if(sanRestoreBtn) sanRestoreBtn.addEventListener("click", ()=>{
+    const d = calcDerived();
+    const amt = getAmt("sanAmount");
+    if(amt<=0) return;
+    state.tracker.currentSAN = Math.min(d.sanMax, state.tracker.currentSAN + amt);
+    trackerLog(`Restored ${amt} Sanity — SAN now ${state.tracker.currentSAN}/${d.sanMax}`);
+    saveState(); renderContent();
+  });
+
   // Improvement tab
   root.querySelectorAll("[data-action='toggle-used']").forEach(cb=>cb.addEventListener("change", e=>{
     state.usedThisSession[cb.dataset.skill] = e.target.checked;
     saveState();
   }));
+  root.querySelectorAll("[data-action='toggle-used-custom']").forEach(cb=>cb.addEventListener("change", e=>{
+    const cs = state.customSkills.find(c=>c.id===Number(cb.dataset.id));
+    if(cs) cs.usedThisSession = e.target.checked;
+    saveState();
+  }));
   const runBtn = root.querySelector("[data-action='run-improvement']");
   if(runBtn) runBtn.addEventListener("click", runImprovementChecks);
   const clearBtn = root.querySelector("[data-action='clear-used']");
-  if(clearBtn) clearBtn.addEventListener("click", ()=>{ state.usedThisSession = {}; saveState(); renderContent(); });
-  const mythosInp = root.querySelector("[data-action='set-mythos']");
-  if(mythosInp) mythosInp.addEventListener("input", e=>{
-    state.skills["Cthulhu Mythos"] = Number(e.target.value)||0;
+  if(clearBtn) clearBtn.addEventListener("click", ()=>{
+    state.usedThisSession = {};
+    state.customSkills.forEach(cs=>cs.usedThisSession=false);
     saveState(); renderContent();
   });
 }
@@ -1232,7 +1600,8 @@ function applyAgeAdjustments(){
 
 function runImprovementChecks(){
   const toCheck = Object.entries(state.usedThisSession).filter(([k,v])=>v).map(([k])=>k);
-  if(toCheck.length===0){ alert("No skills are checked. Tick the skills used successfully this session first."); return; }
+  const toCheckCustom = state.customSkills.filter(cs=>cs.usedThisSession);
+  if(toCheck.length===0 && toCheckCustom.length===0){ alert("No skills are checked. Tick the skills used successfully this session first."); return; }
   toCheck.forEach(name=>{
     const base = SKILLS.find(s=>s[0]===name)[1];
     const current = skillTotal(name, base);
@@ -1244,6 +1613,19 @@ function runImprovementChecks(){
     } else {
       state.improvementLog.push({success:false, text:`${name}: rolled ${roll} vs ${current}% — no change`});
     }
+  });
+  toCheckCustom.forEach(cs=>{
+    const current = customSkillTotal(cs);
+    const roll = rollDie(100);
+    const name = customSkillName(cs);
+    if(roll > current){
+      const gain = rollDie(10);
+      cs.improvement = (cs.improvement||0) + gain;
+      state.improvementLog.push({success:true, text:`${name}: rolled ${roll} vs ${current}% — success, +${gain}% (now ${current+gain}%)`});
+    } else {
+      state.improvementLog.push({success:false, text:`${name}: rolled ${roll} vs ${current}% — no change`});
+    }
+    cs.usedThisSession = false;
   });
   state.usedThisSession = {};
   saveState();
